@@ -87,10 +87,13 @@ jobs:
       - name: Sign the extension
         if: steps.version.outputs.release == 'true'
         env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          # Pasted secrets often end with a space or newline, which breaks the signature.
+          export WEB_EXT_API_KEY="$(printf '%s' "$AMO_JWT_ISSUER" | tr -d '[:space:]')"
+          export WEB_EXT_API_SECRET="$(printf '%s' "$AMO_JWT_SECRET" | tr -d '[:space:]')"
           npx web-ext sign --artifacts-dir signed
           mkdir -p dist
           mv signed/*.xpi "dist/video-resume-firefox-$VERSION.xpi"
@@ -129,13 +132,17 @@ jobs:
         if: steps.version.outputs.release == 'true'
         continue-on-error: true
         env:
-          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
-          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          trim() { printf '%s' "$1" | tr -d '[:space:]'; }
+          export EXTENSION_ID="$(trim "$CWS_EXTENSION_ID")" PUBLISHER_ID="$(trim "$CWS_PUBLISHER_ID")"
+          export CLIENT_ID="$(trim "$CWS_CLIENT_ID")" CLIENT_SECRET="$(trim "$CWS_CLIENT_SECRET")"
+          export REFRESH_TOKEN="$(trim "$CWS_REFRESH_TOKEN")"
           if [ -z "$EXTENSION_ID" ] || [ -z "$PUBLISHER_ID" ] || [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] || [ -z "$REFRESH_TOKEN" ]; then
             echo "::warning::Chrome Web Store secrets are not set; skipping the store upload."
             exit 0
