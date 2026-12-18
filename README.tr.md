@@ -41,13 +41,9 @@ başka sitelerin de eklenebileceği şekilde tasarlandı.
 
 En son sürümün `.xpi` dosyasını [Releases](../../releases) sayfasından indir.
 
-Release dosyaları Mozilla tarafından **imzalanmamıştır**, bu yüzden normal Firefox bunları
-kalıcı olarak kuramaz. Şunlardan birini yapabilirsin:
-
-- dosyayı geçici olarak yükle: `about:debugging#/runtime/this-firefox` adresini aç,
-  **Geçici Eklenti Yükle…** düğmesine tıkla ve `.xpi` dosyasını seç (Firefox kapanınca kaldırılır), ya da
-- Firefox Developer Edition veya Nightly kullan, `about:config` içinde
-  `xpinstall.signatures.required` değerini `false` yap ve `.xpi` dosyasını aç.
+Release dosyaları Mozilla tarafından **imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden
+normal Firefox bunları kalıcı olarak kurar: `.xpi` dosyasını Firefox'ta aç ya da bir Firefox
+penceresine sürükle ve onayla. Eklenti Firefox yeniden başlatılınca da kalır.
 
 ### Kaynak koddan
 
@@ -55,9 +51,8 @@ kalıcı olarak kuramaz. Şunlardan birini yapabilirsin:
 2. Firefox'ta `about:debugging#/runtime/this-firefox` adresini aç.
 3. **Geçici Eklenti Yükle…** düğmesine tıkla ve `manifest.json` dosyasını seç.
 
-Normal Firefox'a kalıcı kurulum için eklentinin
-[addons.mozilla.org](https://addons.mozilla.org/developers/) üzerinden imzalanması gerekir
-(listelenmemiş/"unlisted" imzalama yeterli).
+Bu şekilde yüklenen eklenti Firefox kapanınca kaldırılır. Kalıcı kurulum için release
+dosyasını kullan.
 
 Firefox 128 veya daha yeni bir sürüm gerekir.
 
@@ -118,12 +113,18 @@ Yeni dil, ayarlardaki dil listesinde kendiliğinden görünür; tarayıcı dili 
    commit'ler. Commit'ler mesajlarının ilk kelimesine göre gruplanır: `Add…` → Added,
    `Fix…` → Fixed, `Remove…` → Removed, diğerleri → Changed. Merge commit'leri atlanır.
 2. **Release** (`.github/workflows/release.yml`): changelog workflow'undan sonra çalışır.
-   `manifest.json` içindeki `version` için henüz `v<sürüm>` etiketi yoksa eklentiyi
-   `video-resume-<sürüm>.xpi` olarak paketler ve o sürümün changelog'unu açıklama olarak
-   kullanan bir GitHub release'i yayınlar.
+   `manifest.json` içindeki `version` için henüz `v<sürüm>` etiketi yoksa eklentiyi denetler,
+   Mozilla'ya listelenmemiş eklenti olarak imzalatır ve imzalı `video-resume-<sürüm>.xpi`
+   dosyasıyla, o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar.
+
+İmzalama için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
+gerekir. Bunu iki depo secret'ı olarak kaydet (**Settings → Secrets and variables → Actions**):
+`AMO_JWT_ISSUER` ("JWT issuer" değeri) ve `AMO_JWT_SECRET` ("JWT secret" değeri). Bunlar yoksa
+release workflow'u hata verip durur ve hiçbir şey yayınlamaz.
 
 Yeni bir sürüm yayınlamak için `manifest.json` içindeki `version` değerini artır ve ana dala
-push et. İki workflow da **Actions** sekmesinden elle başlatılabilir.
+push et. Mozilla her sürümü yalnızca bir kez imzalar, bu yüzden her release yeni bir sürüm
+numarası ister. İki workflow da **Actions** sekmesinden elle başlatılabilir.
 
 ## Lisans
 

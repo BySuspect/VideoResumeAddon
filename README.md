@@ -41,13 +41,9 @@ the code is built so that more sites can be added.
 
 Download the `.xpi` file of the latest version from the [Releases](../../releases) page.
 
-Release files are **not signed** by Mozilla, so the regular Firefox release cannot install them
-permanently. You can:
-
-- load the file temporarily: open `about:debugging#/runtime/this-firefox`, click
-  **Load Temporary Add-on…** and pick the `.xpi` (removed when Firefox closes), or
-- use Firefox Developer Edition or Nightly and set `xpinstall.signatures.required` to `false`
-  in `about:config`, then open the `.xpi`.
+Release files are **signed by Mozilla** (as an unlisted add-on), so regular Firefox installs
+them permanently: open the `.xpi` in Firefox, or drag it onto a Firefox window, and confirm.
+Firefox keeps the extension after a restart.
 
 ### From source
 
@@ -55,8 +51,8 @@ permanently. You can:
 2. Open `about:debugging#/runtime/this-firefox` in Firefox.
 3. Click **Load Temporary Add-on…** and pick the `manifest.json` file.
 
-For a permanent install in regular Firefox, the extension has to be signed on
-[addons.mozilla.org](https://addons.mozilla.org/developers/) (unlisted signing is enough).
+An add-on loaded this way is removed when Firefox closes. For a permanent install, use a
+release file.
 
 Requires Firefox 128 or newer.
 
@@ -116,11 +112,17 @@ Both are automated with GitHub Actions:
    Commits are grouped by the first word of their message: `Add…` → Added, `Fix…` → Fixed,
    `Remove…` → Removed, anything else → Changed. Merge commits are skipped.
 2. **Release** (`.github/workflows/release.yml`): runs after the changelog workflow. If the
-   `version` in `manifest.json` has no `v<version>` tag yet, it packages the extension as
-   `video-resume-<version>.xpi` and publishes a GitHub release with that version's changelog
-   as the release notes.
+   `version` in `manifest.json` has no `v<version>` tag yet, it lints the extension, has it
+   signed by Mozilla as an unlisted add-on, and publishes a GitHub release with the signed
+   `video-resume-<version>.xpi` and that version's changelog as the release notes.
+
+Signing needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/)
+stored as two repository secrets (**Settings → Secrets and variables → Actions**):
+`AMO_JWT_ISSUER` (the "JWT issuer") and `AMO_JWT_SECRET` (the "JWT secret"). Without them the
+release workflow stops with an error and publishes nothing.
 
 To publish a new version, raise `version` in `manifest.json` and push to the main branch.
+Mozilla signs each version only once, so every release needs a new version number.
 Both workflows can also be started by hand from the **Actions** tab.
 
 ## License
