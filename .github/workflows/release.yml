@@ -65,16 +65,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Copy the extension files
+      - name: Install web-ext
         if: steps.version.outputs.release == 'true'
-        run: |
-          mkdir -p build
-          cp -r manifest.json _locales icons popup src LICENSE build/
+        run: npm install --no-audit --no-fund
 
       - name: Lint the extension
         if: steps.version.outputs.release == 'true'
-        run: npx --yes web-ext@8 lint --source-dir build
+        run: npx web-ext lint
 
+      # Channel, timeout and ignored files come from web-ext-config.cjs.
       - name: Sign the extension
         if: steps.version.outputs.release == 'true'
         env:
@@ -82,11 +81,7 @@ jobs:
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          npx --yes web-ext@8 sign \
-            --source-dir build \
-            --artifacts-dir signed \
-            --channel unlisted \
-            --approval-timeout 1800000
+          npx web-ext sign --artifacts-dir signed
           mkdir -p dist
           mv signed/*.xpi "dist/video-resume-$VERSION.xpi"
 

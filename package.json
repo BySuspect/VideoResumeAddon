@@ -1,0 +1,19 @@
+{
+  "name": "video-resume",
+  "private": true,
+  "description": "Firefox extension that resumes videos where you left off.",
+  "license": "MIT",
+  "repository": "github:BySuspect/VideoResumeAddon",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "web-ext run",
+    "lint": "web-ext lint",
+    "build": "web-ext build",
+    "sign": "node --env-file=.env node_modules/web-ext/bin/web-ext.js sign"
+  },
+  "devDependencies": {
+    "web-ext": "^8.0.0"
+  }
+}

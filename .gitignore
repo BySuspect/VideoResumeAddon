@@ -4,8 +4,13 @@ web-ext-artifacts/
 *.xpi
 *.zip
 
-# Dependencies (if tooling such as web-ext is added later)
+# Dependencies
 node_modules/
+
+# Secrets (copy .env.example to .env)
+.env
+.env.*
+!.env.example
 
 # Editors and OS files
 .vscode/
