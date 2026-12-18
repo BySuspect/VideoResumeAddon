@@ -6,8 +6,8 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <!-- List view -->
-  <section id="view-list">
+  <!-- History view -->
+  <section id="view-list" class="view">
     <header>
       <h1 data-i18n="appName">Video Resume</h1>
       <div class="header-actions">
@@ -23,17 +23,27 @@
       </div>
     </header>
 
-    <ul id="list"></ul>
-    <p id="empty" class="empty" data-i18n="emptyList" hidden></p>
+    <main class="scroll">
+      <div id="groups"></div>
+      <p id="empty" class="empty" data-i18n="emptyList" hidden></p>
+    </main>
 
     <footer>
-      <span id="count"></span>
-      <button type="button" id="clear" class="link-btn" data-i18n="clearAll"></button>
+      <span id="summary" class="summary"></span>
+      <div class="clear-wrap">
+        <button type="button" id="clear-toggle" class="link-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="clear-menu">
+          <span data-i18n="clearMenu"></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6"/>
+          </svg>
+        </button>
+        <div id="clear-menu" class="menu" role="menu" hidden></div>
+      </div>
     </footer>
   </section>
 
   <!-- Settings view -->
-  <section id="view-settings" hidden>
+  <section id="view-settings" class="view" hidden>
     <header>
       <div class="header-title">
         <button type="button" id="back" class="icon-btn" data-i18n-title="back" data-i18n-aria="back">
@@ -46,33 +56,32 @@
       <span id="saved" class="saved" role="status"></span>
     </header>
 
-    <form id="settings-form" novalidate>
-      <div class="field">
-        <label for="maxVideos" data-i18n="maxVideosLabel"></label>
-        <input type="number" id="maxVideos" min="-1" step="1" inputmode="numeric" required>
-        <p class="hint" data-i18n="maxVideosHint"></p>
-        <p class="error" hidden></p>
-      </div>
+    <main class="scroll">
+      <form id="settings-form" novalidate>
+        <div class="field">
+          <label for="maxVideos" data-i18n="maxVideosLabel"></label>
+          <input type="number" id="maxVideos" min="-1" step="1" inputmode="numeric" required>
+          <p class="hint" data-i18n="maxVideosHint"></p>
+          <p class="error" hidden></p>
+        </div>
 
-      <div class="field">
-        <label for="retentionDays" data-i18n="retentionLabel"></label>
-        <input type="number" id="retentionDays" min="-1" step="1" inputmode="numeric" required>
-        <p class="hint" data-i18n="retentionHint"></p>
-        <p class="error" hidden></p>
-      </div>
+        <div class="field">
+          <label for="retentionDays" data-i18n="retentionLabel"></label>
+          <input type="number" id="retentionDays" min="-1" step="1" inputmode="numeric" required>
+          <p class="hint" data-i18n="retentionHint"></p>
+          <p class="error" hidden></p>
+        </div>
 
-      <div class="field">
-        <label for="language" data-i18n="languageLabel"></label>
-        <select id="language"></select>
-      </div>
-    </form>
-
-    <footer>
-      <span id="storage-used"></span>
-    </footer>
+        <div class="field">
+          <label for="language" data-i18n="languageLabel"></label>
+          <select id="language"></select>
+        </div>
+      </form>
+    </main>
   </section>
 
   <script src="../src/shared/settings.js"></script>
+  <script src="../src/shared/sites.js"></script>
   <script src="../src/i18n/locales/en.js"></script>
   <script src="../src/i18n/locales/tr.js"></script>
   <script src="../src/i18n/i18n.js"></script>

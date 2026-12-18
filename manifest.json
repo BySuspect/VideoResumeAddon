@@ -26,6 +26,7 @@
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
       "js": [
         "src/shared/settings.js",
+        "src/shared/sites.js",
         "src/i18n/locales/en.js",
         "src/i18n/locales/tr.js",
         "src/i18n/i18n.js",
