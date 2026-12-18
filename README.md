@@ -1,74 +1,78 @@
 # Video Resume (Firefox)
 
-İzlediğin videonun anlık süresini takip eder; sekmeyi kapatıp aynı videoyu tekrar açtığında
-kaldığın yerden devam ettirir. Şimdilik **YouTube** destekleniyor.
+Tracks the playback position of the video you are watching; when you close the tab and open
+the same video again, it resumes where you left off. **YouTube** is supported for now.
 
-## Özellikler
+## Features
 
-- Oynatma konumu ~3 saniyede bir, ayrıca duraklatma, sarma, sekme gizlenmesi ve sekme kapanışında kaydedilir.
-- Video tekrar açıldığında kayıtlı konuma atlar ve altta bir bildirim gösterir (**Baştan başla** düğmesiyle).
-- YouTube'un SPA geçişleri (sayfa yenilenmeden video değişmesi) desteklenir.
-- Reklamlar, canlı yayınlar ve Shorts takip edilmez.
-- URL'de `?t=` gibi bir başlangıç zamanı varsa ona dokunulmaz.
-- Videonun ilk 5 saniyesi kaydedilmez; bitişe 20 saniye (veya %97) kala video "izlendi" sayılır ve kaydı silinir.
-- Popup: kayıtlı videoların listesi, ilerleme çubuğu, tek tek / toplu silme, takibi açıp kapatma.
-- Ayarlar (popup'taki ⚙ düğmesi):
-  - **Hafızada tutulacak video sayısı** — varsayılan 5, `-1` = limitsiz. Limit aşılınca en uzun
-    süredir izlenmeyen video silinir ve yenisi eklenir.
-  - **Hafızada kalma süresi (gün)** — varsayılan 7, `-1` = süresiz. Bu kadar gün izlenmeyen videolar silinir.
-  - **Dil** — varsayılan tarayıcı dili; şimdilik English ve Türkçe.
-  - En altta eklentinin depoda kapladığı alan.
-- Tüm veriler yalnızca yerelde (`browser.storage.local`) tutulur.
+- The position is saved about every 3 seconds, and also on pause, seek, when the tab is hidden and when it is closed.
+- When the video is opened again it seeks to the saved position and shows a notice (with a **Start over** button).
+- Handles YouTube's single-page navigation (the video changes without a page reload).
+- Ads, live streams and Shorts are not tracked.
+- If the URL has a start time such as `?t=`, it is left alone.
+- The first 5 seconds are not saved; within 20 seconds (or 97%) of the end the video counts as watched and its entry is removed.
+- Popup:
+  - Saved videos grouped by site, each group titled with the site name and its video count.
+  - Progress bar per video, click to reopen, × to remove.
+  - Video count and storage used at the bottom left.
+  - **Clear** menu at the bottom right: clear everything, or only one site's videos (click twice to confirm).
+  - A switch to turn tracking on or off.
+- Settings (the ⚙ button in the popup):
+  - **Videos to keep per site** — default 5, `-1` = unlimited. When a site goes over the limit,
+    its least recently watched video is removed to make room for the new one.
+  - **Days to keep videos** — default 7, `-1` = forever. Videos not watched for that long are removed.
+  - **Language** — defaults to the browser language; English and Turkish for now.
+- All data stays local (`browser.storage.local`).
 
-## Kurulum (geliştirme)
+## Install (development)
 
-1. Firefox'ta `about:debugging#/runtime/this-firefox` adresini aç.
-2. **Load Temporary Add-on… / Geçici Eklenti Yükle…** düğmesine tıkla.
-3. Bu klasördeki `manifest.json` dosyasını seç.
+1. Open `about:debugging#/runtime/this-firefox` in Firefox.
+2. Click **Load Temporary Add-on…**.
+3. Pick the `manifest.json` file in this folder.
 
-Geçici eklenti Firefox kapanınca kaldırılır. Kalıcı kurulum için eklentiyi
-[addons.mozilla.org](https://addons.mozilla.org/developers/) üzerinden imzalatman gerekir
-(listelenmemiş/"unlisted" imzalama yeterli).
+A temporary add-on is removed when Firefox closes. For a permanent install the extension has to
+be signed on [addons.mozilla.org](https://addons.mozilla.org/developers/) (unlisted signing is enough).
 
-## Proje yapısı
+## Project layout
 
 ```
 manifest.json
 src/
-  background.js           süresi dolan / limiti aşan kayıtları temizler
-  shared/settings.js      ayarlar, varsayılanlar, limit uygulama, kullanılan alan
+  background.js           removes expired entries and entries over the limit
+  shared/settings.js      settings, defaults, limit enforcement, storage usage
+  shared/sites.js         display names of supported sites
   i18n/
-    i18n.js               çeviri sistemi
-    locales/<dil>.js      dil sözlükleri (en.js yedek dildir)
+    i18n.js               translation system
+    locales/<code>.js     dictionaries (en.js is the fallback)
   content/
-    core.js               siteden bağımsız takip ve geri yükleme mantığı
-    sites/youtube.js      YouTube adaptörü
-popup/                    araç çubuğu penceresi (liste + ayarlar)
-_locales/                 eklenti adı/açıklaması için Firefox çevirileri
+    core.js               site-independent tracking and restore logic
+    sites/youtube.js      YouTube adapter
+popup/                    toolbar popup (history + settings)
+_locales/                 Firefox translations of the extension name and description
 icons/icon.svg
 ```
 
-## Yeni site eklemek
+## Adding a site
 
-1. `src/content/sites/<site>.js` oluştur ve bir adaptör nesnesi yaz
-   (arayüz `core.js` dosyasının başında açıklanıyor), sonunda
-   `new globalThis.VideoResume.ResumeTracker(adaptor).start()` çağır.
-2. `manifest.json` içindeki `content_scripts` listesine o sitenin `matches` desenleriyle yeni bir
-   girdi ekle; `js` listesi YouTube girdisindekiyle aynı olsun, yalnızca son dosya
-   `src/content/sites/<site>.js` olsun.
+1. Create `src/content/sites/<site>.js` with an adapter object (the interface is documented at
+   the top of `core.js`) and finish with `new globalThis.VideoResume.ResumeTracker(adapter).start()`.
+2. In `manifest.json`, add a new `content_scripts` entry with the site's `matches` patterns. Its
+   `js` list is the same as the YouTube entry's, except the last file is `src/content/sites/<site>.js`.
+3. Add the site's display name to `src/shared/sites.js` so the popup can title its group.
 
-Adaptörün en önemli görevi `getVideoId()`: oynatıcıda **gerçekten yüklü** olan videonun
-sabit bir kimliğini döndürmeli (video henüz yüklenmediyse `null`), aksi halde bir
-videonun süresi başka bir videoya yazılabilir.
+The adapter's key job is `getVideoId()`: it must return a stable id of the video **actually
+loaded** in the player (`null` while it is still loading); otherwise one video's position can
+be written to another video.
 
-## Yeni dil eklemek
+## Adding a language
 
-1. `src/i18n/locales/en.js` dosyasını `src/i18n/locales/<kod>.js` olarak kopyala (ör. `de.js`),
-   dosyanın başındaki `.en = {` kısmını `.<kod> = {` yap, `_name` alanına dilin kendi adını yaz
-   (ör. `Deutsch`) ve metinleri çevir. Eksik anahtarlar İngilizceye düşer.
-2. Dosyayı iki yere, `src/i18n/i18n.js`'den **önce** gelecek şekilde ekle:
+1. Copy `src/i18n/locales/en.js` to `src/i18n/locales/<code>.js` (e.g. `de.js`), change
+   `.en = {` near the top to `.<code> = {`, set `_name` to the language's own name
+   (e.g. `Deutsch`) and translate the strings. Missing keys fall back to English.
+2. Add the file in two places, **before** `src/i18n/i18n.js`:
    - `manifest.json` > `content_scripts` > `js`
-   - `popup/popup.html` içindeki `<script>` etiketleri
-3. (İsteğe bağlı) Eklenti adı ve açıklaması için `_locales/<kod>/messages.json` ekle.
+   - the `<script>` tags in `popup/popup.html`
+3. (Optional) Add `_locales/<code>/messages.json` for the extension name and description.
 
-Yeni dil, ayarlardaki dil listesinde kendiliğinden görünür; tarayıcı dili o dilse otomatik seçilir.
+The new language shows up in the language list in the settings, and is picked automatically
+when it is the browser's language.
