@@ -126,7 +126,7 @@ h1 { margin: 0; font-size: 14px; font-weight: 600; }
 .switch input:checked + .slider::before { transform: translateX(14px); }
 .switch input:focus-visible + .slider { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---------- Başlık düğmeleri ---------- */
+/* ---------- Header buttons ---------- */
 
 .header-actions, .header-title { display: flex; align-items: center; gap: 8px; }
 
@@ -155,7 +155,7 @@ h1 { margin: 0; font-size: 14px; font-weight: 600; }
 }
 .link-btn:disabled { color: var(--muted); cursor: default; }
 
-/* ---------- Ayarlar ---------- */
+/* ---------- Settings ---------- */
 
 #settings-form { padding: 6px 14px 10px; }
 

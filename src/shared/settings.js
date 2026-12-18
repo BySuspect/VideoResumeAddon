@@ -1,8 +1,8 @@
 /*
- * Video Resume — ayarlar ve kayıt deposu (içerik betikleri, popup ve arka plan ortak kullanır).
+ * Video Resume — settings and entry storage (shared by content scripts, popup and background).
  *
- * Ayarlar `settings` anahtarında, video kayıtları `v:<site>:<id>` anahtarlarında tutulur.
- * -1 değeri "limitsiz" anlamına gelir.
+ * Settings live under the `settings` key, video entries under `v:<site>:<id>` keys.
+ * A value of -1 means "unlimited".
  */
 (() => {
   'use strict';
@@ -16,12 +16,12 @@
 
   const DEFAULTS = Object.freeze({
     enabled: true,
-    maxVideos: 5, // aynı anda tutulacak video sayısı (-1 = limitsiz)
-    retentionDays: 7, // kayıtların saklanacağı gün (-1 = süresiz)
-    language: 'auto', // 'auto' = tarayıcı dili
+    maxVideos: 5, // videos to keep at once (-1 = unlimited)
+    retentionDays: 7, // days to keep entries (-1 = forever)
+    language: 'auto', // 'auto' = browser language
   });
 
-  /** -1 ya da 1 ve üzeri tam sayı mı? */
+  /** Is it -1 or an integer of 1 or more? */
   function isValidLimit(n) {
     return Number.isInteger(n) && (n === UNLIMITED || n >= 1);
   }
@@ -60,15 +60,15 @@
     return now - entry.updatedAt > settings.retentionDays * DAY_MS;
   }
 
-  /** Tüm video kayıtları: [[anahtar, kayıt], ...] */
+  /** All video entries: [[key, entry], ...] */
   async function getEntries() {
     const all = await browser.storage.local.get(null);
     return Object.entries(all).filter(([key, v]) => key.startsWith(ENTRY_PREFIX) && v && typeof v === 'object');
   }
 
   /**
-   * Süresi dolan kayıtları siler; limit aşıldıysa en uzun süredir izlenmeyen
-   * kayıtları silerek sayıyı limite indirir. Silinen kayıt sayısını döndürür.
+   * Removes expired entries; if over the limit, removes the least recently watched
+   * entries until the count fits. Returns the number of removed entries.
    */
   async function enforceLimits(settings) {
     settings = settings || (await load());
@@ -82,7 +82,7 @@
     }
 
     if (settings.maxVideos !== UNLIMITED && kept.length > settings.maxVideos) {
-      kept.sort((a, b) => b[1] - a[1]); // en yeni başta
+      kept.sort((a, b) => b[1] - a[1]); // newest first
       for (const [key] of kept.slice(settings.maxVideos)) remove.push(key);
     }
 
@@ -90,14 +90,14 @@
     return remove.length;
   }
 
-  /** Eklentinin depoda kapladığı alan (bayt). */
+  /** Storage used by the extension, in bytes. */
   async function bytesInUse() {
     const local = browser.storage.local;
     if (typeof local.getBytesInUse === 'function') {
       try {
         return await local.getBytesInUse(null);
       } catch (_) {
-        /* desteklenmiyor: aşağıda hesaplanır */
+        /* not supported: estimated below */
       }
     }
     const enc = new TextEncoder();

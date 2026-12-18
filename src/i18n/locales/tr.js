@@ -1,14 +1,14 @@
-/* Türkçe */
+/* Turkish */
 (() => {
   const NS = (globalThis.VideoResume = globalThis.VideoResume || {});
   (NS.locales = NS.locales || {}).tr = {
     _name: 'Türkçe',
 
-    // İçerik betiği (video sayfası)
+    // Content script (video page)
     toastResumed: 'Kaldığın yerden devam: {time}',
     toastRestart: 'Baştan başla',
 
-    // Popup — liste
+    // Popup — list
     appName: 'Video Resume',
     toggleTracking: 'Takibi aç / kapat',
     openSettings: 'Ayarlar',
@@ -19,7 +19,7 @@
     videoCount_one: '{count} video',
     videoCount_other: '{count} video',
 
-    // Popup — ayarlar
+    // Popup — settings
     back: 'Geri',
     settingsTitle: 'Ayarlar',
     maxVideosLabel: 'Hafızada tutulacak video sayısı',

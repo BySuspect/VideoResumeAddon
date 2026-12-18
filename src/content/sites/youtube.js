@@ -1,12 +1,12 @@
 /*
- * Video Resume — YouTube adaptörü.
+ * Video Resume — YouTube adapter.
  *
- * YouTube tek sayfalık bir uygulama (SPA): sayfa yenilenmeden video değişir ve aynı
- * <video> öğesi yeniden kullanılır. Bu yüzden video kimliğini hem URL'den hem de
- * oynatıcının kendi API'sinden (#movie_player.getVideoData) okuyup ikisi eşleşene
- * kadar bekliyoruz; böylece eski videonun süresi yeni videoya yazılmıyor.
+ * YouTube is a single-page app: the video changes without a page reload and the same
+ * <video> element is reused. So we read the video id from both the URL and the player's
+ * own API (#movie_player.getVideoData) and wait until they match; this keeps the old
+ * video's position from being written to the new video.
  *
- * Firefox'ta içerik betikleri sayfanın JS nesnelerine `wrappedJSObject` ile erişebilir.
+ * In Firefox, content scripts can reach the page's JS objects through `wrappedJSObject`.
  */
 (() => {
   'use strict';
@@ -21,7 +21,7 @@
     );
   }
 
-  /** Sayfa tarafındaki oynatıcı API'si (yoksa null). */
+  /** The page-side player API (null if missing). */
   function getPlayerApi() {
     const el = getPlayerElement();
     if (!el) return null;
@@ -33,12 +33,12 @@
       const p = getPlayerApi();
       if (p && typeof p[method] === 'function') return p[method](...args);
     } catch (_) {
-      /* oynatıcı hazır değil */
+      /* player not ready */
     }
     return undefined;
   }
 
-  /** URL'deki video kimliği — yalnızca normal izleme sayfaları (Shorts hariç). */
+  /** Video id from the URL — regular watch pages only (no Shorts). */
   function getUrlVideoId() {
     const { pathname, searchParams } = new URL(location.href);
     if (pathname === '/watch') return searchParams.get('v');
@@ -72,7 +72,7 @@
       const urlId = getUrlVideoId();
       if (!urlId) return null;
       const data = getPlayerVideoData();
-      // Oynatıcı API'si yoksa URL'ye güven; varsa yeni video yüklenene kadar bekle.
+      // Without the player API trust the URL; with it, wait until the new video has loaded.
       if (!data || !data.id) return urlId;
       return data.id === urlId ? urlId : null;
     },

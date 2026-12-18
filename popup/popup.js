@@ -17,7 +17,7 @@ const storageUsedEl = $('storage-used');
 
 let settings = Settings.DEFAULTS;
 
-/* ---------- Biçimlendirme ---------- */
+/* ---------- Formatting ---------- */
 
 function formatTime(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
@@ -48,7 +48,7 @@ function formatBytes(bytes) {
   return `${n} ${units[i]}`;
 }
 
-/* ---------- Liste ---------- */
+/* ---------- List ---------- */
 
 async function renderList() {
   const entries = (await Settings.getEntries())
@@ -102,7 +102,7 @@ async function renderList() {
 
 enabledEl.addEventListener('change', () => Settings.update({ enabled: enabledEl.checked }));
 
-// Firefox popup'larında confirm() çalışmaz: iki tıklamalı onay kullanılıyor.
+// confirm() does not work in Firefox popups, so a two-click confirmation is used.
 let clearArmed = false;
 let clearTimer = null;
 function disarmClear() {
@@ -122,7 +122,7 @@ clearBtn.addEventListener('click', async () => {
   await browser.storage.local.remove(entries.map(([key]) => key));
 });
 
-/* ---------- Ayarlar ---------- */
+/* ---------- Settings ---------- */
 
 function showView(name) {
   viewList.hidden = name !== 'list';
@@ -152,7 +152,7 @@ function fillLanguageOptions() {
 
 function fillSettingsForm() {
   enabledEl.checked = settings.enabled;
-  // Kullanıcı yazarken değeri ezme.
+  // Don't overwrite the value while the user is typing.
   if (document.activeElement !== maxVideosEl) maxVideosEl.value = settings.maxVideos;
   if (document.activeElement !== retentionEl) retentionEl.value = settings.retentionDays;
   fillLanguageOptions();
@@ -213,7 +213,7 @@ async function renderStorageUsed() {
   storageUsedEl.textContent = t('storageUsed', { size: formatBytes(await Settings.bytesInUse()) });
 }
 
-/* ---------- Başlat ---------- */
+/* ---------- Startup ---------- */
 
 function applyLanguage() {
   i18n.setLanguage(settings.language);
@@ -228,7 +228,7 @@ async function renderAll() {
   if (!viewSettings.hidden) await renderStorageUsed();
 }
 
-// Depo değiştikçe (video kaydı, silme, ayar) popup'ı güncel tut.
+// Keep the popup up to date as storage changes (saves, removals, settings).
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.settings) settings = Settings.normalize(changes.settings.newValue);

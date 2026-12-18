@@ -1,23 +1,23 @@
 /*
- * Video Resume — siteden bağımsız çekirdek.
+ * Video Resume — site-independent core.
  *
- * Her site bir "adaptör" sağlar; çekirdek oynatma süresini periyodik olarak
- * kaydeder ve aynı video tekrar açıldığında kayıtlı konuma atlar.
+ * Each site provides an "adapter"; the core periodically saves the playback position
+ * and seeks back to it when the same video is opened again.
  *
- * Adaptör arayüzü (? = isteğe bağlı):
- *   site                    : string   — depolama anahtarı ön eki ("youtube")
+ * Adapter interface (? = optional):
+ *   site                    : string   — storage key prefix ("youtube")
  *   getVideoElement()       : HTMLVideoElement | null
- *   getVideoId()            : string | null — oynatıcıda GERÇEKTEN yüklü olan videonun kimliği;
- *                             video henüz yüklenmediyse / takip edilmemesi gerekiyorsa null
+ *   getVideoId()            : string | null — id of the video ACTUALLY loaded in the player;
+ *                             null if it has not loaded yet / must not be tracked
  *   isAdPlaying()           : boolean
- *   hasExplicitStartTime()  : boolean — URL'de ?t= gibi bir başlangıç zamanı varsa true
+ *   hasExplicitStartTime()  : boolean — true if the URL has a start time such as ?t=
  *   getTitle()              : string
- *   getUrl()                : string — popup'tan videoyu tekrar açmak için
+ *   getUrl()                : string — used by the popup to reopen the video
  *   isLive?()               : boolean
  *   getCurrentTime?()       : number
  *   getDuration?()          : number
  *   seekTo?(seconds)        : void
- *   onNavigate?(callback)   : SPA sayfa geçişlerinde callback çağırır
+ *   onNavigate?(callback)   : calls callback on SPA page navigations
  */
 (() => {
   'use strict';
@@ -27,12 +27,12 @@
   const Settings = NS.settings;
   const i18n = NS.i18n;
 
-  const SAVE_INTERVAL_MS = 3000; // en sık kaydetme aralığı
+  const SAVE_INTERVAL_MS = 3000; // minimum interval between saves
   const TICK_MS = 1000;
-  const MIN_RESUME_TIME = 5; // ilk 5 saniye kaydedilmez
-  const END_MARGIN_SEC = 20; // bitişe bu kadar kala "izlendi" sayılır
+  const MIN_RESUME_TIME = 5; // the first 5 seconds are not saved
+  const END_MARGIN_SEC = 20; // this close to the end counts as "watched"
   const END_RATIO = 0.97;
-  const RECHECK_DELAY_MS = 1500; // sitenin kendi atlamasını ezmek için ikinci kontrol
+  const RECHECK_DELAY_MS = 1500; // second check to override the site's own seek
 
   const store = {
     async get(site, id) {
@@ -61,7 +61,7 @@
     return time >= duration - END_MARGIN_SEC || time / duration >= END_RATIO;
   }
 
-  /* ---------- Bildirim (toast) ---------- */
+  /* ---------- Toast notification ---------- */
 
   let toastEl = null;
   let toastTimer = null;
@@ -129,20 +129,20 @@
     toastEl.style.transform = 'translateX(-50%) translateY(12px)';
   }
 
-  /* ---------- Takipçi ---------- */
+  /* ---------- Tracker ---------- */
 
   class ResumeTracker {
     constructor(adapter) {
       this.a = adapter;
       this.video = null;
       this.videoId = null;
-      // idle: takip edilen video yok | pending: geri yükleme bekleniyor
-      // restoring: geri yükleme sürüyor | ready: kayıt yapılabilir
+      // idle: no tracked video | pending: waiting to restore
+      // restoring: restore in progress | ready: saving allowed
       this.state = 'idle';
       this.lastSaveAt = 0;
       this.lastSavedTime = -1;
       this.settings = Settings.DEFAULTS;
-      this.limitCheckedFor = null; // limitlerin en son uygulandığı video
+      this.limitCheckedFor = null; // video the limits were last enforced for
       this.onMediaEvent = this.onMediaEvent.bind(this);
     }
 
@@ -166,7 +166,7 @@
       this.tick();
     }
 
-    /* Medya yardımcıları: adaptör API'si varsa onu, yoksa <video>'yu kullan */
+    /* Media helpers: use the adapter's API if present, else the <video> element */
     currentTime() {
       const t = this.a.getCurrentTime ? this.a.getCurrentTime() : undefined;
       return Number.isFinite(t) ? t : this.video ? this.video.currentTime : NaN;
@@ -210,9 +210,9 @@
 
     async tryRestore() {
       if (!this.video || this.a.isAdPlaying()) return;
-      if (this.a.isLive && this.a.isLive()) return; // canlı yayınlar takip edilmez
+      if (this.a.isLive && this.a.isLive()) return; // live streams are not tracked
       const dur = this.duration();
-      if (!Number.isFinite(dur) || dur <= 0) return; // henüz yüklenmedi
+      if (!Number.isFinite(dur) || dur <= 0) return; // not loaded yet
 
       const id = this.videoId;
       this.state = 'restoring';
@@ -235,17 +235,17 @@
           this.seek(0)
         );
 
-        // Bazı siteler (ör. YouTube geçmişi) kendi konumuna geri atlayabilir; bir kez daha kontrol et.
+        // Some sites (e.g. YouTube watch history) may seek back to their own position; check once more.
         setTimeout(() => {
           if (this.videoId !== id) return;
           if (this.currentTime() < target - 10) this.seek(target);
         }, RECHECK_DELAY_MS);
       } catch (err) {
-        console.warn('[Video Resume] geri yükleme hatası:', err);
+        console.warn('[Video Resume] restore failed:', err);
       } finally {
         if (id === this.videoId) {
           this.state = 'ready';
-          this.lastSaveAt = Date.now(); // atlamanın oturmasına izin ver
+          this.lastSaveAt = Date.now(); // let the seek settle
         }
       }
     }
@@ -260,7 +260,7 @@
       const t = this.currentTime();
       const d = this.duration();
       if (!Number.isFinite(t) || !Number.isFinite(d) || d <= 0) return;
-      if (Math.abs(t - this.lastSavedTime) < 1) return; // değişiklik yok
+      if (Math.abs(t - this.lastSavedTime) < 1) return; // nothing changed
 
       this.lastSaveAt = now;
       this.lastSavedTime = t;
@@ -268,7 +268,7 @@
       const site = this.a.site;
       const id = this.videoId;
 
-      // Başa sarıldıysa ya da video bittiyse kaydı sil.
+      // Rewound to the start or finished: remove the entry.
       if (t < MIN_RESUME_TIME || isNearEnd(t, d)) {
         store.remove(site, id).catch(() => {});
         return;
@@ -285,12 +285,12 @@
           updatedAt: now,
         })
         .then(() => {
-          // Yeni bir video eklendiğinde limit aşıldıysa en eski kaydı sil.
+          // When a new video is added and the limit is exceeded, remove the oldest entry.
           if (this.limitCheckedFor === id) return;
           this.limitCheckedFor = id;
           return Settings.enforceLimits(this.settings);
         })
-        .catch((err) => console.warn('[Video Resume] kayıt hatası:', err));
+        .catch((err) => console.warn('[Video Resume] save failed:', err));
     }
   }
 

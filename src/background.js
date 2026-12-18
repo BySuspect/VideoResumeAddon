@@ -1,10 +1,10 @@
 /*
- * Video Resume — arka plan: süresi dolan ve limiti aşan kayıtları temizler.
+ * Video Resume — background: removes expired entries and entries over the limit.
  */
 const { settings: Settings } = globalThis.VideoResume;
 
 function prune() {
-  return Settings.enforceLimits().catch((err) => console.warn('[Video Resume] temizlik hatası:', err));
+  return Settings.enforceLimits().catch((err) => console.warn('[Video Resume] cleanup failed:', err));
 }
 
 browser.runtime.onInstalled.addListener(prune);

@@ -1,11 +1,11 @@
 /*
- * Video Resume — basit çeviri sistemi.
+ * Video Resume — a small translation system.
  *
- * Firefox'un yerleşik `browser.i18n` API'si dili çalışma anında değiştirmeye izin
- * vermediği için kendi sözlüklerimizi kullanıyoruz. Her dil dosyası
- * (src/i18n/locales/<kod>.js) kendini `VideoResume.locales[<kod>]` altına kaydeder.
+ * Firefox's built-in `browser.i18n` API cannot switch language at runtime, so we use
+ * our own dictionaries. Each locale file (src/i18n/locales/<code>.js) registers itself
+ * under `VideoResume.locales[<code>]`.
  *
- * Yeni dil eklemek: README.md > "Yeni dil eklemek".
+ * Adding a language: see README.md > "Adding a language".
  */
 (() => {
   'use strict';
@@ -17,13 +17,13 @@
   const FALLBACK = 'en';
   let current = FALLBACK;
 
-  /** Tarayıcının dili, desteklenen dillerden biriyle eşleşirse onun kodu. */
+  /** The browser's language code if it matches a supported language, else the fallback. */
   function browserLanguage() {
     const candidates = [];
     try {
       candidates.push(browser.i18n.getUILanguage());
     } catch (_) {
-      /* yok */
+      /* not available */
     }
     candidates.push(...(navigator.languages || []), navigator.language);
 
@@ -37,7 +37,7 @@
     return FALLBACK;
   }
 
-  /** 'auto' ya da dil kodu alır, kullanılacak dili ayarlar ve döndürür. */
+  /** Takes 'auto' or a language code, sets the active language and returns it. */
   function setLanguage(preference) {
     current = preference && preference !== 'auto' && LOCALES[preference] ? preference : browserLanguage();
     return current;
@@ -50,14 +50,14 @@
     return key in fallback ? fallback[key] : key;
   }
 
-  /** Çeviri: t('toastResumed', { time: '1:23' }) — metindeki {time} yer tutucusu doldurulur. */
+  /** Translate: t('toastResumed', { time: '1:23' }) fills the {time} placeholder. */
   function t(key, vars) {
     const text = lookup(key);
     if (!vars) return text;
     return text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
   }
 
-  /** Sayıya göre tekil/çoğul: anahtar_one / anahtar_other ({count} yer tutucusu). */
+  /** Plural forms by count: key_one / key_other ({count} placeholder). */
   function tn(key, count, vars) {
     const form = new Intl.PluralRules(current).select(count);
     const full = `${key}_${form}`;
@@ -65,14 +65,14 @@
     return t(chosen, Object.assign({ count }, vars));
   }
 
-  /** Desteklenen diller: [{ code, name }] — name, dilin kendi dilindeki adı. */
+  /** Supported languages: [{ code, name }] — name is the language's own name. */
   function available() {
     return Object.keys(LOCALES)
       .map((code) => ({ code, name: LOCALES[code]._name || code }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  /** data-i18n, data-i18n-title, data-i18n-aria, data-i18n-placeholder özniteliklerini çevirir. */
+  /** Translates data-i18n, data-i18n-title, data-i18n-aria and data-i18n-placeholder attributes. */
   function apply(root) {
     root = root || document;
     root.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
