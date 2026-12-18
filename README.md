@@ -155,7 +155,7 @@ resources/
   icons/icon.svg          extension icon (Firefox)
   icons/icon-<size>.png   PNG copies of the icon (Chrome)
   previews/               screenshots for this README (not packaged)
-  store/                  Chrome Web Store screenshots, 1280x800 (not packaged)
+  store/<lang>/           Chrome Web Store screenshots, 1280x800 (not packaged)
 scripts/chrome.mjs        builds the Chrome version into dist/chrome
 package.json              npm scripts
 web-ext-config.mjs        web-ext settings for Firefox (packaged files, signing channel)

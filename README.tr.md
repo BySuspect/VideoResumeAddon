@@ -29,8 +29,8 @@ Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam e
     <th>Ayarlar</th>
   </tr>
   <tr>
-    <td><img src="resources/previews/p1.png" alt="Sitelere göre gruplanmış kayıtlı videoları gösteren popup" width="360"></td>
-    <td><img src="resources/previews/p2.png" alt="Popup'ın ayarlar sayfası" width="360"></td>
+    <td><img src="resources/previews/p1-tr.png" alt="Sitelere göre gruplanmış kayıtlı videoları gösteren popup" width="360"></td>
+    <td><img src="resources/previews/p2-tr.png" alt="Popup'ın ayarlar sayfası" width="360"></td>
   </tr>
 </table>
 
@@ -158,7 +158,7 @@ resources/
   icons/icon.svg          eklenti simgesi (Firefox)
   icons/icon-<boyut>.png  simgenin PNG kopyaları (Chrome)
   previews/               bu README için ekran görüntüleri (pakete girmez)
-  store/                  Chrome Web Store ekran görüntüleri, 1280x800 (pakete girmez)
+  store/<dil>/            Chrome Web Store ekran görüntüleri, 1280x800 (pakete girmez)
 scripts/chrome.mjs        Chrome sürümünü dist/chrome içine derler
 package.json              npm script'leri
 web-ext-config.mjs        Firefox için web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
