@@ -122,9 +122,12 @@ jobs:
             --notes-file dist/notes.md \
             --target "$(git rev-parse HEAD)"
 
-      # Runs after the GitHub release, so a store problem never blocks it.
+      # Runs after the GitHub release, so a store problem never blocks it. The store refuses
+      # uploads while an earlier version is still in review; then upload this version later
+      # with `npm run publish:chrome`.
       - name: Publish to the Chrome Web Store
         if: steps.version.outputs.release == 'true'
+        continue-on-error: true
         env:
           EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}

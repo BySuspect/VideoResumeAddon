@@ -17,6 +17,18 @@
   const CALL_EVENT = 'video-resume:call';
   const RESULT_EVENT = 'video-resume:result';
 
+  // The element page-bridge.js should call. It stays marked between calls, so the page's
+  // DOM is not changed on every call.
+  let marked = null;
+
+  function mark(element) {
+    if (marked === element && element.hasAttribute(TARGET_ATTR)) return;
+    if (marked) marked.removeAttribute(TARGET_ATTR);
+    document.querySelectorAll(`[${TARGET_ATTR}]`).forEach((el) => el.removeAttribute(TARGET_ATTR));
+    element.setAttribute(TARGET_ATTR, '');
+    marked = element;
+  }
+
   /**
    * Calls `element[method](...args)` in the page and returns the result.
    * Arguments and results must be JSON-serializable. Returns undefined if the method
@@ -43,13 +55,12 @@
         result = undefined;
       }
     };
-    element.setAttribute(TARGET_ATTR, '');
+    mark(element);
     document.addEventListener(RESULT_EVENT, onResult, { once: true });
     try {
       document.dispatchEvent(new CustomEvent(CALL_EVENT, { detail: JSON.stringify({ method, args }) }));
     } finally {
       document.removeEventListener(RESULT_EVENT, onResult);
-      element.removeAttribute(TARGET_ATTR);
     }
     return result && result.ok ? result.value : undefined;
   }
