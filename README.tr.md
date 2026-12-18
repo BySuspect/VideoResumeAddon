@@ -158,6 +158,7 @@ resources/
   icons/icon.svg          eklenti simgesi (Firefox)
   icons/icon-<boyut>.png  simgenin PNG kopyaları (Chrome)
   previews/               bu README için ekran görüntüleri (pakete girmez)
+  store/                  Chrome Web Store ekran görüntüleri, 1280x800 (pakete girmez)
 scripts/chrome.mjs        Chrome sürümünü dist/chrome içine derler
 package.json              npm script'leri
 web-ext-config.mjs        Firefox için web-ext ayarları (pakete giren dosyalar, imzalama kanalı)

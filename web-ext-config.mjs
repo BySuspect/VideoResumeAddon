@@ -11,6 +11,7 @@ export default {
     'web-ext-config.mjs',
     'web-ext-artifacts',
     'resources/previews',
+    'resources/store',
     'dist',
     'scripts',
     // Chrome-only files (see scripts/chrome.mjs).
