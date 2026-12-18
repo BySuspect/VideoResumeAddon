@@ -1,37 +1,64 @@
 # Video Resume (Firefox)
 
-Tracks the playback position of the video you are watching; when you close the tab and open
-the same video again, it resumes where you left off. **YouTube** is supported for now.
+**English** | [Türkçe](README.tr.md)
+
+> [!NOTE]
+> This project was built with AI: the code and documentation were written with
+> [Claude Code](https://claude.com/claude-code) (Anthropic), guided and reviewed by a human.
+
+A Firefox extension that remembers where you stopped watching a video. When you close the tab
+and open the same video again, it resumes where you left off. **YouTube** is supported for now;
+the code is built so that more sites can be added.
 
 ## Features
 
-- The position is saved about every 3 seconds, and also on pause, seek, when the tab is hidden and when it is closed.
-- When the video is opened again it seeks to the saved position and shows a notice (with a **Start over** button).
+- Saves the playback position about every 3 seconds, and also on pause, seek, when the tab is
+  hidden and when it is closed.
+- When the video is opened again, it seeks to the saved position and shows a notice with a
+  **Start over** button.
 - Handles YouTube's single-page navigation (the video changes without a page reload).
 - Ads, live streams and Shorts are not tracked.
 - If the URL has a start time such as `?t=`, it is left alone.
-- The first 5 seconds are not saved; within 20 seconds (or 97%) of the end the video counts as watched and its entry is removed.
-- Popup:
+- The first 5 seconds are not saved. Within 20 seconds (or 97%) of the end, the video counts as
+  watched and its entry is removed.
+- Toolbar popup:
   - Saved videos grouped by site, each group titled with the site name and its video count.
-  - Progress bar per video, click to reopen, × to remove.
+  - A progress bar for each video; click to reopen it, × to remove it.
   - Video count and storage used at the bottom left.
-  - **Clear** menu at the bottom right: clear everything, or only one site's videos (click twice to confirm).
+  - A **Clear** menu at the bottom right: clear everything, or only one site's videos
+    (click twice to confirm).
   - A switch to turn tracking on or off.
 - Settings (the ⚙ button in the popup):
-  - **Videos to keep per site** — default 5, `-1` = unlimited. When a site goes over the limit,
+  - **Videos to keep per site**: default 5, `-1` = unlimited. When a site goes over the limit,
     its least recently watched video is removed to make room for the new one.
-  - **Days to keep videos** — default 7, `-1` = forever. Videos not watched for that long are removed.
-  - **Language** — defaults to the browser language; English and Turkish for now.
-- All data stays local (`browser.storage.local`).
+  - **Keep videos for (days)**: default 7, `-1` = forever. Videos not watched for that long are removed.
+  - **Language**: defaults to the browser language; English and Turkish for now.
+- All data stays on your computer (`browser.storage.local`). Nothing is sent anywhere.
 
-## Install (development)
+## Installation
 
-1. Open `about:debugging#/runtime/this-firefox` in Firefox.
-2. Click **Load Temporary Add-on…**.
-3. Pick the `manifest.json` file in this folder.
+### From a release
 
-A temporary add-on is removed when Firefox closes. For a permanent install the extension has to
-be signed on [addons.mozilla.org](https://addons.mozilla.org/developers/) (unlisted signing is enough).
+Download the `.xpi` file of the latest version from the [Releases](../../releases) page.
+
+Release files are **not signed** by Mozilla, so the regular Firefox release cannot install them
+permanently. You can:
+
+- load the file temporarily: open `about:debugging#/runtime/this-firefox`, click
+  **Load Temporary Add-on…** and pick the `.xpi` (removed when Firefox closes), or
+- use Firefox Developer Edition or Nightly and set `xpinstall.signatures.required` to `false`
+  in `about:config`, then open the `.xpi`.
+
+### From source
+
+1. Clone or download this repository.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and pick the `manifest.json` file.
+
+For a permanent install in regular Firefox, the extension has to be signed on
+[addons.mozilla.org](https://addons.mozilla.org/developers/) (unlisted signing is enough).
+
+Requires Firefox 128 or newer.
 
 ## Project layout
 
@@ -50,6 +77,9 @@ src/
 popup/                    toolbar popup (history + settings)
 _locales/                 Firefox translations of the extension name and description
 icons/icon.svg
+.github/
+  workflows/              changelog and release automation
+  scripts/changelog.py    builds CHANGELOG.md from the git history
 ```
 
 ## Adding a site
@@ -76,3 +106,23 @@ be written to another video.
 
 The new language shows up in the language list in the settings, and is picked automatically
 when it is the browser's language.
+
+## Changelog and releases
+
+Both are automated with GitHub Actions:
+
+1. **Changelog** (`.github/workflows/changelog.yml`): on every push to the main branch it
+   rebuilds [CHANGELOG.md](CHANGELOG.md) from the git history and commits it if it changed.
+   Commits are grouped by the first word of their message: `Add…` → Added, `Fix…` → Fixed,
+   `Remove…` → Removed, anything else → Changed. Merge commits are skipped.
+2. **Release** (`.github/workflows/release.yml`): runs after the changelog workflow. If the
+   `version` in `manifest.json` has no `v<version>` tag yet, it packages the extension as
+   `video-resume-<version>.xpi` and publishes a GitHub release with that version's changelog
+   as the release notes.
+
+To publish a new version, raise `version` in `manifest.json` and push to the main branch.
+Both workflows can also be started by hand from the **Actions** tab.
+
+## License
+
+[MIT](LICENSE): you can use, copy, change and share this code however you like.
