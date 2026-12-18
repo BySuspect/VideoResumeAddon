@@ -4,6 +4,11 @@
   "version": "0.2.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
+  "homepage_url": "https://github.com/BySuspect/VideoResumeAddon",
+  "developer": {
+    "name": "BySuspect",
+    "url": "https://github.com/BySuspect"
+  },
 
   "browser_specific_settings": {
     "gecko": {
@@ -40,11 +45,11 @@
   "action": {
     "default_title": "__MSG_extName__",
     "default_popup": "popup/popup.html",
-    "default_icon": "icons/icon.svg"
+    "default_icon": "Resources/icons/icon.svg"
   },
 
   "icons": {
-    "48": "icons/icon.svg",
-    "96": "icons/icon.svg"
+    "48": "Resources/icons/icon.svg",
+    "96": "Resources/icons/icon.svg"
   }
 }
