@@ -21,6 +21,7 @@ This file is generated from the git history by `.github/scripts/changelog.py`; d
 
 ### Changed
 
+- Update README and add Turkish translation (9c79810)
 - Rewrite README in English (c5d16e9)
 - Redesign popup: fixed size, site groups, clear menu (9a329c1)
 - Apply the video limit per site (1851dc1)
