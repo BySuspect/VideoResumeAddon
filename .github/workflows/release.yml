@@ -1,0 +1,67 @@
+# Publishes a GitHub release whenever the version in manifest.json changes.
+#
+# Runs after the Changelog workflow (so CHANGELOG.md is up to date) or by hand. If the tag
+# v<version> does not exist yet, it packages the extension as an .xpi and creates the
+# release, using that version's section of CHANGELOG.md as the release notes.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [Changelog]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the latest commit (including the changelog update)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "Tag v$version already exists; nothing to release."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package the extension
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p dist
+          zip -r -X "dist/video-resume-$VERSION.xpi" manifest.json _locales icons popup src LICENSE
+
+      - name: Write the release notes
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 .github/scripts/changelog.py section "$VERSION" > dist/notes.md
+
+      - name: Create the release
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "dist/video-resume-$VERSION.xpi" \
+            --title "v$VERSION" \
+            --notes-file dist/notes.md \
+            --target "$(git rev-parse HEAD)"
