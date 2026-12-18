@@ -22,8 +22,9 @@
 (() => {
   'use strict';
 
-  const NS = (window.VideoResume = window.VideoResume || {});
+  const NS = (globalThis.VideoResume = globalThis.VideoResume || {});
   if (NS.ResumeTracker) return;
+  const Settings = NS.settings;
 
   const SAVE_INTERVAL_MS = 3000; // en sık kaydetme aralığı
   const TICK_MS = 1000;
@@ -32,19 +33,17 @@
   const END_RATIO = 0.97;
   const RECHECK_DELAY_MS = 1500; // sitenin kendi atlamasını ezmek için ikinci kontrol
 
-  const storageKey = (site, id) => `v:${site}:${id}`;
-
   const store = {
     async get(site, id) {
-      const key = storageKey(site, id);
+      const key = Settings.entryKey(site, id);
       const res = await browser.storage.local.get(key);
       return res[key] || null;
     },
     set(site, id, data) {
-      return browser.storage.local.set({ [storageKey(site, id)]: data });
+      return browser.storage.local.set({ [Settings.entryKey(site, id)]: data });
     },
     remove(site, id) {
-      return browser.storage.local.remove(storageKey(site, id));
+      return browser.storage.local.remove(Settings.entryKey(site, id));
     },
   };
 
@@ -141,19 +140,16 @@
       this.state = 'idle';
       this.lastSaveAt = 0;
       this.lastSavedTime = -1;
-      this.enabled = true;
+      this.settings = Settings.DEFAULTS;
+      this.limitCheckedFor = null; // limitlerin en son uygulandığı video
       this.onMediaEvent = this.onMediaEvent.bind(this);
     }
 
     async start() {
-      const { settings } = await browser.storage.local.get('settings');
-      this.enabled = !settings || settings.enabled !== false;
-
-      browser.storage.onChanged.addListener((changes, area) => {
-        if (area === 'local' && changes.settings) {
-          const s = changes.settings.newValue;
-          this.enabled = !s || s.enabled !== false;
-        }
+      this.settings = await Settings.load();
+      Settings.onChange((s) => {
+        this.settings = s;
+        this.limitCheckedFor = null;
       });
 
       if (this.a.onNavigate) this.a.onNavigate(() => this.tick());
@@ -218,10 +214,14 @@
       const id = this.videoId;
       this.state = 'restoring';
       try {
-        if (!this.enabled || this.a.hasExplicitStartTime()) return;
+        if (!this.settings.enabled || this.a.hasExplicitStartTime()) return;
 
         const saved = await store.get(this.a.site, id);
         if (id !== this.videoId || !saved) return;
+        if (Settings.isExpired(saved, this.settings)) {
+          store.remove(this.a.site, id).catch(() => {});
+          return;
+        }
 
         const target = saved.time;
         if (!(target >= MIN_RESUME_TIME) || isNearEnd(target, dur)) return;
@@ -246,7 +246,7 @@
     }
 
     save(force) {
-      if (this.state !== 'ready' || !this.enabled || !this.videoId || !this.video) return;
+      if (this.state !== 'ready' || !this.settings.enabled || !this.videoId || !this.video) return;
       if (this.a.isAdPlaying()) return;
 
       const now = Date.now();
@@ -278,6 +278,12 @@
           title: this.a.getTitle() || id,
           url: this.a.getUrl(),
           updatedAt: now,
+        })
+        .then(() => {
+          // Yeni bir video eklendiğinde limit aşıldıysa en eski kaydı sil.
+          if (this.limitCheckedFor === id) return;
+          this.limitCheckedFor = id;
+          return Settings.enforceLimits(this.settings);
         })
         .catch((err) => console.warn('[Video Resume] kayıt hatası:', err));
     }

@@ -11,7 +11,7 @@
 (() => {
   'use strict';
 
-  const { ResumeTracker } = window.VideoResume;
+  const { ResumeTracker } = globalThis.VideoResume;
 
   function getPlayerElement() {
     return (

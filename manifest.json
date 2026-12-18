@@ -17,13 +17,13 @@
   "permissions": ["storage"],
 
   "background": {
-    "scripts": ["src/background.js"]
+    "scripts": ["src/shared/settings.js", "src/background.js"]
   },
 
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
-      "js": ["src/content/core.js", "src/content/sites/youtube.js"],
+      "js": ["src/shared/settings.js", "src/content/core.js", "src/content/sites/youtube.js"],
       "run_at": "document_idle"
     }
   ],
