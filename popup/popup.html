@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Video Resume</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Video Resume</h1>
+    <label class="switch" title="Takibi aç / kapat">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <ul id="list"></ul>
+  <p id="empty" hidden>Henüz kaydedilmiş video yok.</p>
+
+  <footer>
+    <span id="count"></span>
+    <button type="button" id="clear">Tümünü temizle</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

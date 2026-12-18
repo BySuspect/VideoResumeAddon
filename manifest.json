@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Video Resume",
+  "version": "0.1.0",
+  "description": "İzlediğin videonun süresini takip eder; sekmeyi kapatıp aynı videoyu tekrar açtığında kaldığın yerden devam ettirir.",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "video-resume@shiroko.local",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+
+  "permissions": ["storage"],
+
+  "background": {
+    "scripts": ["src/background.js"]
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
+      "js": ["src/content/core.js", "src/content/sites/youtube.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_title": "Video Resume",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg"
+  },
+
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  }
+}
