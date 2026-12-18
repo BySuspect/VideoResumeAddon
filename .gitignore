@@ -1,0 +1,19 @@
+# Build output
+dist/
+web-ext-artifacts/
+*.xpi
+*.zip
+
+# Dependencies (if tooling such as web-ext is added later)
+node_modules/
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json
