@@ -7,6 +7,7 @@ This file is generated from the git history by `.github/scripts/changelog.py`; d
 
 ### Changed
 
+- Raise minimum Firefox version to 140 ([5445aac](https://github.com/BySuspect/VideoResumeAddon/commit/5445aacccd1497e561d25af887ba54a82d195049))
 - Bump the npm_and_yarn group across 1 directory with 3 updates (#1) ([e0fa0f4](https://github.com/BySuspect/VideoResumeAddon/commit/e0fa0f43f7ab594e24c1c21f365a7438ed235ff9))
 
 ## [0.3.0] - 2026-12-18
