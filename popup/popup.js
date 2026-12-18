@@ -104,7 +104,7 @@ function icon(d, size, { stroke } = {}) {
 const PLAY_ICON = 'M8 5.6v12.8a.8.8 0 0 0 1.22.68l10.2-6.4a.8.8 0 0 0 0-1.36L9.22 4.92A.8.8 0 0 0 8 5.6z';
 const CLOSE_ICON = 'M6 6l12 12M18 6L6 18';
 
-function renderThumb(site, v, percent) {
+function renderThumb(site, v) {
   const thumb = el('div', 'thumb');
   const fallback = el('div', 'thumb-fallback');
   fallback.appendChild(icon(PLAY_ICON, 22));
@@ -123,11 +123,7 @@ function renderThumb(site, v, percent) {
     thumb.appendChild(img);
   }
 
-  const progress = el('div', 'thumb-progress');
-  const fill = el('span');
-  fill.style.width = `${percent}%`;
-  progress.appendChild(fill);
-  thumb.append(el('span', 'thumb-time', formatTime(v.time)), progress);
+  thumb.appendChild(el('span', 'thumb-time', formatTime(v.time)));
   return thumb;
 }
 
@@ -150,12 +146,15 @@ function renderEntry(site, [key, v]) {
   });
 
   const body = el('div', 'entry-body');
-  const meta = el('div', 'meta');
-  meta.append(
-    el('span', 'percent', `${percent}%`),
-    el('span', '', `${formatTime(v.duration)} · ${timeAgo(v.updatedAt)}`)
+  const bar = el('div', 'bar');
+  const fill = el('span');
+  fill.style.width = `${percent}%`;
+  bar.appendChild(fill);
+  body.append(
+    el('span', 'title', v.title || v.id),
+    el('span', 'meta', `${formatTime(v.time)} / ${formatTime(v.duration)} · ${timeAgo(v.updatedAt)}`),
+    bar
   );
-  body.append(el('span', 'title', v.title || v.id), meta);
 
   const remove = el('button', 'remove');
   remove.type = 'button';
@@ -167,7 +166,7 @@ function renderEntry(site, [key, v]) {
     browser.storage.local.remove(key);
   });
 
-  li.append(renderThumb(site, v, percent), body, remove);
+  li.append(renderThumb(site, v), body, remove);
   return li;
 }
 
