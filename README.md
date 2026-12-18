@@ -50,7 +50,8 @@ Close the tab, come back to the same video later, and it continues from the same
   watched and its entry is removed.
 - Toolbar popup:
   - Saved videos grouped by site, each group titled with the site name and its video count.
-  - A progress bar for each video; click to reopen it, × to remove it.
+  - Each video as a card with its thumbnail, saved time, progress and when you last watched
+    it; click to reopen it, × to remove it.
   - Video count and storage used at the bottom left.
   - A **Clear** menu at the bottom right: clear everything, or only one site's videos
     (click twice to confirm).
@@ -59,8 +60,12 @@ Close the tab, come back to the same video later, and it continues from the same
   - **Videos to keep per site**: default 5, `-1` = unlimited. When a site goes over the limit,
     its least recently watched video is removed to make room for the new one.
   - **Keep videos for (days)**: default 7, `-1` = forever. Videos not watched for that long are removed.
+  - **Theme**: System (follows the light/dark setting), Light, Dark or Cyberpunk.
   - **Language**: defaults to the browser language; English and Turkish for now.
-- All data stays on your computer (`browser.storage.local`). Nothing is sent anywhere.
+- About page (the ? button in the popup): version, a link to the source code and a link to
+  report an issue.
+- Your history stays on your computer (`browser.storage.local`) and is never sent anywhere.
+  The popup only loads video thumbnails from the site itself (e.g. YouTube's image server).
 
 ## Installation
 
@@ -144,12 +149,14 @@ src/
   i18n/
     i18n.js               translation system
     locales/<code>.js     dictionaries (en.js is the fallback)
+  shared/themes.js        list of popup themes
   content/
     core.js               site-independent tracking and restore logic
     page.js               calls page objects such as the YouTube player API
     page-bridge.js        page-side half of page.js (Chrome only)
     sites/youtube.js      YouTube adapter
-popup/                    toolbar popup (history + settings)
+popup/                    toolbar popup (history, settings, about)
+  themes.css              theme colors
 _locales/                 translations of the extension name and description
 resources/
   icons/icon.svg          extension icon (Firefox)
@@ -179,6 +186,16 @@ the page's own JavaScript objects (like the YouTube player), call them through
 The adapter's key job is `getVideoId()`: it must return a stable id of the video **actually
 loaded** in the player (`null` while it is still loading); otherwise one video's position can
 be written to another video.
+
+## Adding a theme
+
+1. In `popup/themes.css`, copy a theme block, change its selector to `[data-theme="<id>"]` and
+   set the colors. Every block sets the same variables; `--font-display`,
+   `--display-transform` and `--display-spacing` style the titles, `--glow` adds a neon glow.
+2. Add the id to the `THEMES` list in `src/shared/themes.js`.
+3. Add a `theme_<id>` name to the locale files (English is used when one is missing).
+
+The theme then shows up in the settings with a small preview drawn in its own colors.
 
 ## Adding a language
 

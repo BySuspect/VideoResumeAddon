@@ -49,7 +49,8 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
   ve kaydı silinir.
 - Araç çubuğu penceresi (popup):
   - Kayıtlı videolar sitelere göre gruplanır; her grubun başlığında site adı ve video sayısı yazar.
-  - Her video için bir ilerleme çubuğu; tıklayınca video açılır, × ile silinir.
+  - Her video küçük resmi, kayıtlı süresi, ilerlemesi ve en son ne zaman izlendiğiyle bir kart
+    olarak gösterilir; tıklayınca video açılır, × ile silinir.
   - Sol altta video sayısı ve kullanılan alan.
   - Sağ altta **Temizle** menüsü: her şeyi ya da yalnızca bir sitenin videolarını sil
     (onaylamak için iki kez tıkla).
@@ -59,8 +60,12 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
     aşınca o sitenin en uzun süredir izlenmeyen videosu silinir ve yenisine yer açılır.
   - **Hafızada kalma süresi (gün)**: varsayılan 7, `-1` = süresiz. Bu kadar süre izlenmeyen
     videolar silinir.
+  - **Tema**: Sistem (açık/koyu ayarını izler), Aydınlık, Karanlık ya da Cyberpunk.
   - **Dil**: varsayılan olarak tarayıcı dili; şimdilik İngilizce ve Türkçe.
-- Tüm veriler bilgisayarında kalır (`browser.storage.local`). Hiçbir yere gönderilmez.
+- Hakkında sayfası (popup'taki ? düğmesi): sürüm, kaynak kod bağlantısı ve sorun bildirme
+  bağlantısı.
+- Geçmişin bilgisayarında kalır (`browser.storage.local`) ve hiçbir yere gönderilmez. Popup
+  yalnızca videoların küçük resimlerini sitenin kendisinden (ör. YouTube'un resim sunucusu) yükler.
 
 ## Kurulum
 
@@ -147,12 +152,14 @@ src/
   i18n/
     i18n.js               çeviri sistemi
     locales/<kod>.js      dil sözlükleri (en.js yedek dildir)
+  shared/themes.js        popup temalarının listesi
   content/
     core.js               siteden bağımsız takip ve geri yükleme mantığı
     page.js               YouTube oynatıcı API'si gibi sayfa nesnelerini çağırır
     page-bridge.js        page.js'in sayfa tarafındaki yarısı (sadece Chrome)
     sites/youtube.js      YouTube adaptörü
-popup/                    araç çubuğu penceresi (geçmiş + ayarlar)
+popup/                    araç çubuğu penceresi (geçmiş, ayarlar, hakkında)
+  themes.css              tema renkleri
 _locales/                 eklenti adı ve açıklaması için çeviriler
 resources/
   icons/icon.svg          eklenti simgesi (Firefox)
@@ -184,6 +191,17 @@ tarayıcıda da çalışan `VideoResume.page.call(element, method, ...args)` ile
 Adaptörün en önemli görevi `getVideoId()`: oynatıcıda **gerçekten yüklü** olan videonun sabit
 bir kimliğini döndürmeli (video hâlâ yükleniyorsa `null`); aksi halde bir videonun konumu
 başka bir videoya yazılabilir.
+
+## Yeni tema eklemek
+
+1. `popup/themes.css` içinde bir tema bloğunu kopyala, seçicisini `[data-theme="<kimlik>"]`
+   yap ve renkleri ayarla. Her blok aynı değişkenleri tanımlar; `--font-display`,
+   `--display-transform` ve `--display-spacing` başlıkların görünümünü, `--glow` neon parıltıyı
+   belirler.
+2. Kimliği `src/shared/themes.js` içindeki `THEMES` listesine ekle.
+3. Dil dosyalarına bir `theme_<kimlik>` adı ekle (eksikse İngilizcesi kullanılır).
+
+Tema, ayarlarda kendi renkleriyle çizilmiş küçük bir önizlemeyle görünür.
 
 ## Yeni dil eklemek
 
