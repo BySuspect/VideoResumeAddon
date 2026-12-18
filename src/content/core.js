@@ -25,6 +25,7 @@
   const NS = (globalThis.VideoResume = globalThis.VideoResume || {});
   if (NS.ResumeTracker) return;
   const Settings = NS.settings;
+  const i18n = NS.i18n;
 
   const SAVE_INTERVAL_MS = 3000; // en sık kaydetme aralığı
   const TICK_MS = 1000;
@@ -147,8 +148,10 @@
 
     async start() {
       this.settings = await Settings.load();
+      i18n.setLanguage(this.settings.language);
       Settings.onChange((s) => {
         this.settings = s;
+        i18n.setLanguage(s.language);
         this.limitCheckedFor = null;
       });
 
@@ -228,7 +231,9 @@
         if (Math.abs(this.currentTime() - target) < 2) return;
 
         this.seek(target);
-        showToast(`Kaldığın yerden devam: ${formatTime(target)}`, 'Baştan başla', () => this.seek(0));
+        showToast(i18n.t('toastResumed', { time: formatTime(target) }), i18n.t('toastRestart'), () =>
+          this.seek(0)
+        );
 
         // Bazı siteler (ör. YouTube geçmişi) kendi konumuna geri atlayabilir; bir kez daha kontrol et.
         setTimeout(() => {

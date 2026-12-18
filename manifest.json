@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Video Resume",
-  "version": "0.1.0",
-  "description": "İzlediğin videonun süresini takip eder; sekmeyi kapatıp aynı videoyu tekrar açtığında kaldığın yerden devam ettirir.",
+  "name": "__MSG_extName__",
+  "version": "0.2.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
 
   "browser_specific_settings": {
     "gecko": {
@@ -23,13 +24,20 @@
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
-      "js": ["src/shared/settings.js", "src/content/core.js", "src/content/sites/youtube.js"],
+      "js": [
+        "src/shared/settings.js",
+        "src/i18n/locales/en.js",
+        "src/i18n/locales/tr.js",
+        "src/i18n/i18n.js",
+        "src/content/core.js",
+        "src/content/sites/youtube.js"
+      ],
       "run_at": "document_idle"
     }
   ],
 
   "action": {
-    "default_title": "Video Resume",
+    "default_title": "__MSG_extName__",
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg"
   },

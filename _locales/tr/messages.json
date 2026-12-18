@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Video Resume"
+  },
+  "extDescription": {
+    "message": "İzlediğin videonun süresini takip eder; aynı videoyu tekrar açtığında kaldığın yerden devam ettirir."
+  }
+}

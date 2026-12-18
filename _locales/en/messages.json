@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Video Resume"
+  },
+  "extDescription": {
+    "message": "Remembers where you stopped watching a video and resumes from there when you open it again."
+  }
+}
