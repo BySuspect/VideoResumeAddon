@@ -9,7 +9,7 @@
 A Firefox and Chrome extension that remembers how far you watched and resumes from there next time.
 
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
-[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
+[![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -77,7 +77,7 @@ Download the file for your browser from the latest [release](../../releases/late
 2. Open it in Firefox (or drag it onto a Firefox window) and confirm.
 
 The file is **signed by Mozilla** (as an unlisted add-on), so regular Firefox keeps it
-installed after a restart. Requires Firefox 128 or newer.
+installed after a restart. Requires Firefox 140 or newer.
 
 ### Chrome
 

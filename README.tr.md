@@ -9,7 +9,7 @@
 Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam ettiren bir Firefox ve Chrome eklentisi.
 
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
-[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
+[![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -77,7 +77,7 @@ Tarayıcına uygun dosyayı en son [release](../../releases/latest) sayfasından
 2. Dosyayı Firefox'ta aç (ya da bir Firefox penceresine sürükle) ve onayla.
 
 Dosya **Mozilla tarafından imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden normal
-Firefox'ta yeniden başlatmadan sonra da kurulu kalır. Firefox 128 veya daha yenisi gerekir.
+Firefox'ta yeniden başlatmadan sonra da kurulu kalır. Firefox 140 veya daha yenisi gerekir.
 
 ### Chrome
 
