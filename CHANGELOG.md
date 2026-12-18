@@ -3,6 +3,12 @@
 All notable changes to this project are listed here.
 This file is generated from the git history by `.github/scripts/changelog.py`; don't edit it by hand.
 
+## [Unreleased]
+
+### Changed
+
+- Bump the npm_and_yarn group across 1 directory with 3 updates (#1) ([e0fa0f4](https://github.com/BySuspect/VideoResumeAddon/commit/e0fa0f43f7ab594e24c1c21f365a7438ed235ff9))
+
 ## [0.3.0] - 2026-12-18
 
 ### Added
