@@ -19,6 +19,7 @@
     maxVideos: 5, // videos to keep per site (-1 = unlimited)
     retentionDays: 7, // days to keep entries (-1 = forever)
     language: 'auto', // 'auto' = browser language
+    theme: 'auto', // 'auto' = follow the system light/dark setting; see src/shared/themes.js
   });
 
   /** Is it -1 or an integer of 1 or more? */
@@ -32,6 +33,7 @@
     if (!isValidLimit(s.maxVideos)) s.maxVideos = DEFAULTS.maxVideos;
     if (!isValidLimit(s.retentionDays)) s.retentionDays = DEFAULTS.retentionDays;
     if (typeof s.language !== 'string' || !s.language) s.language = DEFAULTS.language;
+    if (typeof s.theme !== 'string' || !s.theme) s.theme = DEFAULTS.theme;
     return s;
   }
 

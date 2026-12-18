@@ -1,20 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <title>Video Resume</title>
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <!-- History view -->
   <section id="view-list" class="view">
-    <header>
-      <h1 data-i18n="appName">Video Resume</h1>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="../resources/icons/icon.svg" alt="" width="24" height="24">
+        <h1 lang="en" data-i18n="appName">Video Resume</h1>
+      </div>
       <div class="header-actions">
         <label class="switch" data-i18n-title="toggleTracking">
           <input type="checkbox" id="enabled" data-i18n-aria="toggleTracking">
           <span class="slider"></span>
         </label>
+        <button type="button" id="open-info" class="icon-btn" data-i18n-title="openInfo" data-i18n-aria="openInfo">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.66-2.45 2.2-2.45 3.6"/>
+            <circle cx="12" cy="16.9" r="1.1" fill="currentColor"/>
+          </svg>
+        </button>
         <button type="button" id="open-settings" class="icon-btn" data-i18n-title="openSettings" data-i18n-aria="openSettings">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/>
@@ -25,10 +37,19 @@
 
     <main class="scroll">
       <div id="groups"></div>
-      <p id="empty" class="empty" data-i18n="emptyList" hidden></p>
+      <div id="empty" class="empty" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28">
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4.5H8"/>
+            <path fill="currentColor" d="M10 9.2v5.6a.5.5 0 0 0 .77.42l4.3-2.8a.5.5 0 0 0 0-.84l-4.3-2.8a.5.5 0 0 0-.77.42z"/>
+          </svg>
+        </div>
+        <p class="empty-title" data-i18n="emptyList"></p>
+        <p class="empty-hint" data-i18n="emptyHint"></p>
+      </div>
     </main>
 
-    <footer>
+    <footer class="bottombar">
       <span id="summary" class="summary"></span>
       <div class="clear-wrap">
         <button type="button" id="clear-toggle" class="link-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="clear-menu">
@@ -44,9 +65,9 @@
 
   <!-- Settings view -->
   <section id="view-settings" class="view" hidden>
-    <header>
+    <header class="topbar">
       <div class="header-title">
-        <button type="button" id="back" class="icon-btn" data-i18n-title="back" data-i18n-aria="back">
+        <button type="button" class="icon-btn back" data-i18n-title="back" data-i18n-aria="back">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/>
           </svg>
@@ -58,31 +79,103 @@
 
     <main class="scroll">
       <form id="settings-form" novalidate>
-        <div class="field">
-          <label for="maxVideos" data-i18n="maxVideosLabel"></label>
-          <input type="number" id="maxVideos" min="-1" step="1" inputmode="numeric" required>
-          <p class="hint" data-i18n="maxVideosHint"></p>
-          <p class="error" hidden></p>
+        <h2 class="section-title" data-i18n="sectionHistory"></h2>
+        <div class="card">
+          <div class="field">
+            <label for="maxVideos" data-i18n="maxVideosLabel"></label>
+            <input type="number" id="maxVideos" min="-1" step="1" inputmode="numeric" required>
+            <p class="hint" data-i18n="maxVideosHint"></p>
+            <p class="error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="retentionDays" data-i18n="retentionLabel"></label>
+            <input type="number" id="retentionDays" min="-1" step="1" inputmode="numeric" required>
+            <p class="hint" data-i18n="retentionHint"></p>
+            <p class="error" hidden></p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="retentionDays" data-i18n="retentionLabel"></label>
-          <input type="number" id="retentionDays" min="-1" step="1" inputmode="numeric" required>
-          <p class="hint" data-i18n="retentionHint"></p>
-          <p class="error" hidden></p>
-        </div>
-
-        <div class="field">
-          <label for="language" data-i18n="languageLabel"></label>
-          <select id="language"></select>
+        <h2 class="section-title" data-i18n="sectionAppearance"></h2>
+        <div class="card">
+          <div class="field">
+            <span class="label" id="theme-label" data-i18n="themeLabel"></span>
+            <div id="theme-picker" class="theme-picker" role="radiogroup" aria-labelledby="theme-label"></div>
+          </div>
+          <div class="field">
+            <label for="language" data-i18n="languageLabel"></label>
+            <select id="language"></select>
+          </div>
         </div>
       </form>
+    </main>
+  </section>
+
+  <!-- About view -->
+  <section id="view-info" class="view" hidden>
+    <header class="topbar">
+      <div class="header-title">
+        <button type="button" class="icon-btn back" data-i18n-title="back" data-i18n-aria="back">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/>
+          </svg>
+        </button>
+        <h1 data-i18n="infoTitle"></h1>
+      </div>
+    </header>
+
+    <main class="scroll">
+      <div class="about">
+        <div class="about-hero">
+          <img class="about-logo" src="../resources/icons/icon.svg" alt="" width="64" height="64">
+          <h2 class="about-name" lang="en" data-i18n="appName"></h2>
+          <span id="version" class="version-pill"></span>
+          <p class="about-text" data-i18n="infoDescription"></p>
+        </div>
+
+        <div class="card link-list">
+          <a id="link-source" class="link-row" href="#">
+            <span class="link-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>
+              </svg>
+            </span>
+            <span class="link-text">
+              <span class="link-title" data-i18n="sourceCode"></span>
+              <span class="link-hint" data-i18n="sourceCodeHint"></span>
+            </span>
+            <svg class="link-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+            </svg>
+          </a>
+          <a id="link-issue" class="link-row" href="#">
+            <span class="link-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8v5M12 16.5v.01M10.3 3.9L2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+              </svg>
+            </span>
+            <span class="link-text">
+              <span class="link-title" data-i18n="reportIssue"></span>
+              <span class="link-hint" data-i18n="reportIssueHint"></span>
+            </span>
+            <svg class="link-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+            </svg>
+          </a>
+        </div>
+
+        <dl class="card facts">
+          <div><dt data-i18n="developer"></dt><dd id="developer"></dd></div>
+          <div><dt data-i18n="license"></dt><dd>MIT</dd></div>
+          <div><dt data-i18n="privacy"></dt><dd data-i18n="privacyText"></dd></div>
+        </dl>
+      </div>
     </main>
   </section>
 
   <script src="../src/shared/browser.js"></script>
   <script src="../src/shared/settings.js"></script>
   <script src="../src/shared/sites.js"></script>
+  <script src="../src/shared/themes.js"></script>
   <script src="../src/i18n/locales/en.js"></script>
   <script src="../src/i18n/locales/tr.js"></script>
   <script src="../src/i18n/i18n.js"></script>

@@ -1,0 +1,77 @@
+/*
+ * Popup themes. Each block sets the same variables; see src/shared/themes.js for how to
+ * add one. The selectors also work on any element, which the theme picker uses to draw
+ * its previews.
+ */
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f8;
+  --surface: #ffffff;
+  --surface-2: #eeeef4;
+  --fg: #17171d;
+  --muted: #6c6c7a;
+  --line: #e3e3eb;
+  --accent: #e5484d;
+  --accent-2: #ff8a4c;
+  --on-accent: #ffffff;
+  --track: #e2e2ea;
+  --ok: #1d8a4b;
+  --thumb: #dcdce6;
+  --shadow: 0 1px 2px rgba(20, 20, 40, .06), 0 4px 14px rgba(20, 20, 40, .06);
+  --shadow-pop: 0 12px 32px rgba(20, 20, 40, .18);
+  --glow: none;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font);
+  --display-transform: none;
+  --display-spacing: normal;
+  --radius: 12px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121117;
+  --surface: #1c1b23;
+  --surface-2: #25242e;
+  --fg: #f1f0f6;
+  --muted: #9a99a8;
+  --line: #2c2b36;
+  --accent: #ff5a60;
+  --accent-2: #ff9157;
+  --on-accent: #ffffff;
+  --track: #33323d;
+  --ok: #4cc38a;
+  --thumb: #2a2934;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .55);
+  --glow: none;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font);
+  --display-transform: none;
+  --display-spacing: normal;
+  --radius: 12px;
+}
+
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg: #0a0916;
+  --surface: #131128;
+  --surface-2: #1b1838;
+  --fg: #e9f8ff;
+  --muted: #8d89bd;
+  --line: #2a2559;
+  --accent: #ff2a6d;
+  --accent-2: #05d9e8;
+  --on-accent: #0a0916;
+  --track: #221e4a;
+  --ok: #00ff9f;
+  --thumb: #1b1838;
+  --shadow: 0 0 0 1px rgba(5, 217, 232, .12), 0 6px 18px rgba(0, 0, 0, .45);
+  --shadow-pop: 0 0 0 1px rgba(255, 42, 109, .5), 0 14px 36px rgba(0, 0, 0, .7);
+  --glow: 0 0 10px rgba(255, 42, 109, .55);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-monospace, "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+  --display-transform: uppercase;
+  --display-spacing: .08em;
+  --radius: 4px;
+}

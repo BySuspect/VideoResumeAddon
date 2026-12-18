@@ -47,8 +47,8 @@ function build() {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'resources', 'icons'), { recursive: true });
   for (const item of COPY) cpSync(join(root, item), join(out, item), { recursive: true });
-  for (const size of ICON_SIZES) {
-    const icon = `resources/icons/icon-${size}.png`;
+  // The PNGs are the extension icons; the popup shows the SVG.
+  for (const icon of ['resources/icons/icon.svg', ...ICON_SIZES.map((size) => `resources/icons/icon-${size}.png`)]) {
     cpSync(join(root, icon), join(out, icon));
   }
   writeFileSync(join(out, 'manifest.json'), JSON.stringify(chromeManifest(), null, 2) + '\n');
