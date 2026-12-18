@@ -23,18 +23,20 @@
   "permissions": ["storage"],
 
   "background": {
-    "scripts": ["src/shared/settings.js", "src/background.js"]
+    "scripts": ["src/shared/browser.js", "src/shared/settings.js", "src/background.js"]
   },
 
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*"],
       "js": [
+        "src/shared/browser.js",
         "src/shared/settings.js",
         "src/shared/sites.js",
         "src/i18n/locales/en.js",
         "src/i18n/locales/tr.js",
         "src/i18n/i18n.js",
+        "src/content/page.js",
         "src/content/core.js",
         "src/content/sites/youtube.js"
       ],

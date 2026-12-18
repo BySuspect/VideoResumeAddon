@@ -6,12 +6,12 @@
  * own API (#movie_player.getVideoData) and wait until they match; this keeps the old
  * video's position from being written to the new video.
  *
- * In Firefox, content scripts can reach the page's JS objects through `wrappedJSObject`.
+ * The player API lives in the page's own JavaScript, so it is called through page.js.
  */
 (() => {
   'use strict';
 
-  const { ResumeTracker } = globalThis.VideoResume;
+  const { ResumeTracker, page } = globalThis.VideoResume;
 
   function getPlayerElement() {
     return (
@@ -21,21 +21,8 @@
     );
   }
 
-  /** The page-side player API (null if missing). */
-  function getPlayerApi() {
-    const el = getPlayerElement();
-    if (!el) return null;
-    return el.wrappedJSObject || el;
-  }
-
   function callPlayer(method, ...args) {
-    try {
-      const p = getPlayerApi();
-      if (p && typeof p[method] === 'function') return p[method](...args);
-    } catch (_) {
-      /* player not ready */
-    }
-    return undefined;
+    return page.call(getPlayerElement(), method, ...args);
   }
 
   /** Video id from the URL — regular watch pages only (no Shorts). */
@@ -112,8 +99,7 @@
     },
 
     seekTo(seconds) {
-      const p = getPlayerApi();
-      if (p && typeof p.seekTo === 'function') {
+      if (callPlayer('getPlayerState') !== undefined) {
         callPlayer('seekTo', seconds, true);
       } else {
         const v = this.getVideoElement();
