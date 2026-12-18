@@ -1,4 +1,4 @@
-// Settings for web-ext (https://extensionworkshop.com/documentation/develop/web-ext-command-reference/),
+// Firefox settings for web-ext (https://extensionworkshop.com/documentation/develop/web-ext-command-reference/),
 // used by the npm scripts and by the release workflow.
 export default {
   // Files that are not part of the extension. Dotfiles (.env, .github, ...) and
@@ -12,9 +12,14 @@ export default {
     'web-ext-artifacts',
     'resources/previews',
     'dist',
+    'scripts',
+    // Chrome-only files (see scripts/chrome.mjs).
+    'src/service-worker.js',
+    'src/content/page-bridge.js',
+    'resources/icons/*.png',
   ],
   build: {
-    filename: 'video-resume-{version}.zip',
+    filename: 'video-resume-firefox-{version}.zip',
     overwriteDest: true,
   },
   run: {

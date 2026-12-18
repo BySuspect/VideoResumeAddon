@@ -7,6 +7,9 @@ web-ext-artifacts/
 # Dependencies
 node_modules/
 
+# web-ext sign state
+.amo-upload-uuid
+
 # Secrets (copy .env.example to .env)
 .env
 .env.*
