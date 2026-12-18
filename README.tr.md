@@ -1,14 +1,40 @@
-# Video Resume (Firefox)
+<div align="center">
+
+<img src="Resources/icons/icon.svg" alt="Video Resume simgesi" width="96" height="96">
+
+# Video Resume
+
+**Her videoya tam kaldığın yerden devam et.**
+
+Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam ettiren bir Firefox eklentisi.
+
+[![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
+[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#kurulum)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [English](README.md) | **Türkçe**
+
+</div>
 
 > [!NOTE]
 > Bu proje yapay zekâ ile yapıldı: kod ve dokümantasyon, bir insanın yönlendirmesi ve
 > incelemesiyle [Claude Code](https://claude.com/claude-code) (Anthropic) kullanılarak yazıldı.
 
-İzlediğin videoda nerede kaldığını hatırlayan bir Firefox eklentisi. Sekmeyi kapatıp aynı
-videoyu tekrar açtığında kaldığın yerden devam eder. Şimdilik **YouTube** destekleniyor; kod,
-başka sitelerin de eklenebileceği şekilde tasarlandı.
+## Önizleme
+
+<table>
+  <tr>
+    <th>İzleme geçmişi</th>
+    <th>Ayarlar</th>
+  </tr>
+  <tr>
+    <td><img src="Resources/Previews/p1.png" alt="Sitelere göre gruplanmış kayıtlı videoları gösteren popup" width="360"></td>
+    <td><img src="Resources/Previews/p2.png" alt="Popup'ın ayarlar sayfası" width="360"></td>
+  </tr>
+</table>
+
+Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam eder.
+Şimdilik **YouTube** destekleniyor; kod, başka sitelerin de eklenebileceği şekilde tasarlandı.
 
 ## Özellikler
 
@@ -52,9 +78,30 @@ penceresine sürükle ve onayla. Eklenti Firefox yeniden başlatılınca da kal�
 3. **Geçici Eklenti Yükle…** düğmesine tıkla ve `manifest.json` dosyasını seç.
 
 Bu şekilde yüklenen eklenti Firefox kapanınca kaldırılır. Kalıcı kurulum için release
-dosyasını kullan.
+dosyasını kullan ya da [kendi derlemeni imzalat](#geliştirme).
 
 Firefox 128 veya daha yeni bir sürüm gerekir.
+
+## Geliştirme
+
+[Node.js](https://nodejs.org/) 20.6 veya daha yenisi ve Firefox gerekir.
+
+```bash
+npm install        # web-ext'i kurar
+npm start          # eklentiyle Firefox'u açar, dosyalar değişince eklentiyi yeniden yükler
+npm run lint       # eklentiyi sorunlara karşı denetler
+npm run build      # imzasız paket, web-ext-artifacts/ içine
+npm run sign       # Mozilla imzalı paket, kalıcı olarak kurulur
+```
+
+`npm start` yeni ve geçici bir Firefox profili kullanır, kendi profiline dokunmaz.
+
+`npm run sign` için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
+gerekir. `.env.example` dosyasını `.env` olarak kopyala ve `WEB_EXT_API_KEY` ("JWT issuer")
+ile `WEB_EXT_API_SECRET` ("JWT secret") değerlerini doldur. `.env` git tarafından yok sayılır,
+asla commit'lenmez. İmzalı `.xpi` dosyası `web-ext-artifacts/` içine kaydedilir. Mozilla her
+sürümü yalnızca bir kez imzalar, bu yüzden tekrar imzalamadan önce `manifest.json` içindeki
+`version` değerini artır.
 
 ## Proje yapısı
 
@@ -72,7 +119,11 @@ src/
     sites/youtube.js      YouTube adaptörü
 popup/                    araç çubuğu penceresi (geçmiş + ayarlar)
 _locales/                 eklenti adı ve açıklaması için Firefox çevirileri
-icons/icon.svg
+Resources/
+  icons/icon.svg          eklenti simgesi
+  Previews/               bu README için ekran görüntüleri (pakete girmez)
+package.json              web-ext için npm script'leri
+web-ext-config.cjs        web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
 .github/
   workflows/              changelog ve release otomasyonu
   scripts/changelog.py    CHANGELOG.md dosyasını git geçmişinden oluşturur

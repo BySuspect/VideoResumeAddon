@@ -1,14 +1,40 @@
-# Video Resume (Firefox)
+<div align="center">
+
+<img src="Resources/icons/icon.svg" alt="Video Resume icon" width="96" height="96">
+
+# Video Resume
+
+**Pick up every video right where you left off.**
+
+A Firefox extension that remembers how far you watched and resumes from there next time.
+
+[![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
+[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#installation)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** | [Türkçe](README.tr.md)
+
+</div>
 
 > [!NOTE]
 > This project was built with AI: the code and documentation were written with
 > [Claude Code](https://claude.com/claude-code) (Anthropic), guided and reviewed by a human.
 
-A Firefox extension that remembers where you stopped watching a video. When you close the tab
-and open the same video again, it resumes where you left off. **YouTube** is supported for now;
-the code is built so that more sites can be added.
+## Preview
+
+<table>
+  <tr>
+    <th>Watch history</th>
+    <th>Settings</th>
+  </tr>
+  <tr>
+    <td><img src="Resources/Previews/p1.png" alt="Popup with saved videos grouped by site" width="360"></td>
+    <td><img src="Resources/Previews/p2.png" alt="Settings page of the popup" width="360"></td>
+  </tr>
+</table>
+
+Close the tab, come back to the same video later, and it continues from the same second.
+**YouTube** is supported for now; the code is built so that more sites can be added.
 
 ## Features
 
@@ -52,9 +78,29 @@ Firefox keeps the extension after a restart.
 3. Click **Load Temporary Add-on…** and pick the `manifest.json` file.
 
 An add-on loaded this way is removed when Firefox closes. For a permanent install, use a
-release file.
+release file or [sign your own build](#development).
 
 Requires Firefox 128 or newer.
+
+## Development
+
+Needs [Node.js](https://nodejs.org/) 20.6 or newer and Firefox.
+
+```bash
+npm install        # installs web-ext
+npm start          # opens Firefox with the extension and reloads it when files change
+npm run lint       # checks the extension for problems
+npm run build      # unsigned package in web-ext-artifacts/
+npm run sign       # package signed by Mozilla, installs permanently
+```
+
+`npm start` uses a fresh, temporary Firefox profile, so your own profile is not touched.
+
+`npm run sign` needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/).
+Copy `.env.example` to `.env` and fill in `WEB_EXT_API_KEY` (the "JWT issuer") and
+`WEB_EXT_API_SECRET` (the "JWT secret"). `.env` is ignored by git and is never committed.
+The signed `.xpi` is saved in `web-ext-artifacts/`. Mozilla signs each version only once, so
+raise `version` in `manifest.json` before signing again.
 
 ## Project layout
 
@@ -72,7 +118,11 @@ src/
     sites/youtube.js      YouTube adapter
 popup/                    toolbar popup (history + settings)
 _locales/                 Firefox translations of the extension name and description
-icons/icon.svg
+Resources/
+  icons/icon.svg          extension icon
+  Previews/               screenshots for this README (not packaged)
+package.json              npm scripts for web-ext
+web-ext-config.cjs        web-ext settings (packaged files, signing channel)
 .github/
   workflows/              changelog and release automation
   scripts/changelog.py    builds CHANGELOG.md from the git history
