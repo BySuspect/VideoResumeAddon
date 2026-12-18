@@ -142,7 +142,6 @@
       this.lastSaveAt = 0;
       this.lastSavedTime = -1;
       this.settings = Settings.DEFAULTS;
-      this.limitCheckedFor = null; // video the limits were last enforced for
       this.onMediaEvent = this.onMediaEvent.bind(this);
     }
 
@@ -152,7 +151,6 @@
       Settings.onChange((s) => {
         this.settings = s;
         i18n.setLanguage(s.language);
-        this.limitCheckedFor = null;
       });
 
       if (this.a.onNavigate) this.a.onNavigate(() => this.tick());
@@ -274,21 +272,24 @@
         return;
       }
 
+      const entry = {
+        site,
+        id,
+        time: Math.floor(t),
+        duration: Math.floor(d),
+        title: this.a.getTitle() || id,
+        url: this.a.getUrl(),
+        updatedAt: now,
+      };
+
+      // The entry may have been removed meanwhile (limit reached in another tab, cleared from
+      // the popup...), so check on every save whether this write creates it anew. If it does,
+      // enforce the limit again so the site never goes over it.
       store
-        .set(site, id, {
-          site,
-          id,
-          time: Math.floor(t),
-          duration: Math.floor(d),
-          title: this.a.getTitle() || id,
-          url: this.a.getUrl(),
-          updatedAt: now,
-        })
-        .then(() => {
-          // When a new video is added and the limit is exceeded, remove the oldest entry.
-          if (this.limitCheckedFor === id) return;
-          this.limitCheckedFor = id;
-          return Settings.enforceLimits(this.settings);
+        .get(site, id)
+        .then(async (existing) => {
+          await store.set(site, id, entry);
+          if (!existing) await Settings.enforceLimits(this.settings);
         })
         .catch((err) => console.warn('[Video Resume] save failed:', err));
     }
