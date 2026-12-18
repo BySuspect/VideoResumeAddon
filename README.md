@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Resources/icons/icon.svg" alt="Video Resume icon" width="96" height="96">
+<img src="resources/icons/icon.svg" alt="Video Resume icon" width="96" height="96">
 
 # Video Resume
 
@@ -28,8 +28,8 @@ A Firefox extension that remembers how far you watched and resumes from there ne
     <th>Settings</th>
   </tr>
   <tr>
-    <td><img src="Resources/Previews/p1.png" alt="Popup with saved videos grouped by site" width="360"></td>
-    <td><img src="Resources/Previews/p2.png" alt="Settings page of the popup" width="360"></td>
+    <td><img src="resources/previews/p1.png" alt="Popup with saved videos grouped by site" width="360"></td>
+    <td><img src="resources/previews/p2.png" alt="Settings page of the popup" width="360"></td>
   </tr>
 </table>
 
@@ -118,11 +118,11 @@ src/
     sites/youtube.js      YouTube adapter
 popup/                    toolbar popup (history + settings)
 _locales/                 Firefox translations of the extension name and description
-Resources/
+resources/
   icons/icon.svg          extension icon
-  Previews/               screenshots for this README (not packaged)
+  previews/               screenshots for this README (not packaged)
 package.json              npm scripts for web-ext
-web-ext-config.cjs        web-ext settings (packaged files, signing channel)
+web-ext-config.mjs        web-ext settings (packaged files, signing channel)
 .github/
   workflows/              changelog and release automation
   scripts/changelog.py    builds CHANGELOG.md from the git history

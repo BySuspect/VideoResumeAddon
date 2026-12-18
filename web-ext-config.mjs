@@ -1,6 +1,6 @@
 // Settings for web-ext (https://extensionworkshop.com/documentation/develop/web-ext-command-reference/),
 // used by the npm scripts and by the release workflow.
-module.exports = {
+export default {
   // Files that are not part of the extension. Dotfiles (.env, .github, ...) and
   // node_modules are left out by web-ext anyway.
   ignoreFiles: [
@@ -8,9 +8,9 @@ module.exports = {
     'CHANGELOG.md',
     'package.json',
     'package-lock.json',
-    'web-ext-config.cjs',
+    'web-ext-config.mjs',
     'web-ext-artifacts',
-    'Resources/Previews',
+    'resources/previews',
     'dist',
   ],
   build: {

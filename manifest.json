@@ -45,11 +45,11 @@
   "action": {
     "default_title": "__MSG_extName__",
     "default_popup": "popup/popup.html",
-    "default_icon": "Resources/icons/icon.svg"
+    "default_icon": "resources/icons/icon.svg"
   },
 
   "icons": {
-    "48": "Resources/icons/icon.svg",
-    "96": "Resources/icons/icon.svg"
+    "48": "resources/icons/icon.svg",
+    "96": "resources/icons/icon.svg"
   }
 }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Resources/icons/icon.svg" alt="Video Resume simgesi" width="96" height="96">
+<img src="resources/icons/icon.svg" alt="Video Resume simgesi" width="96" height="96">
 
 # Video Resume
 
@@ -28,8 +28,8 @@ Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam e
     <th>Ayarlar</th>
   </tr>
   <tr>
-    <td><img src="Resources/Previews/p1.png" alt="Sitelere göre gruplanmış kayıtlı videoları gösteren popup" width="360"></td>
-    <td><img src="Resources/Previews/p2.png" alt="Popup'ın ayarlar sayfası" width="360"></td>
+    <td><img src="resources/previews/p1.png" alt="Sitelere göre gruplanmış kayıtlı videoları gösteren popup" width="360"></td>
+    <td><img src="resources/previews/p2.png" alt="Popup'ın ayarlar sayfası" width="360"></td>
   </tr>
 </table>
 
@@ -119,11 +119,11 @@ src/
     sites/youtube.js      YouTube adaptörü
 popup/                    araç çubuğu penceresi (geçmiş + ayarlar)
 _locales/                 eklenti adı ve açıklaması için Firefox çevirileri
-Resources/
+resources/
   icons/icon.svg          eklenti simgesi
-  Previews/               bu README için ekran görüntüleri (pakete girmez)
+  previews/               bu README için ekran görüntüleri (pakete girmez)
 package.json              web-ext için npm script'leri
-web-ext-config.cjs        web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
+web-ext-config.mjs        web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
 .github/
   workflows/              changelog ve release otomasyonu
   scripts/changelog.py    CHANGELOG.md dosyasını git geçmişinden oluşturur
