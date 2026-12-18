@@ -107,6 +107,7 @@ npm run build           # Firefox and Chrome packages in web-ext-artifacts/
 npm run build:firefox   # only the Firefox package (unsigned)
 npm run build:chrome    # only the Chrome package (also leaves the unpacked build in dist/chrome)
 npm run sign            # Firefox package signed by Mozilla, installs permanently
+npm run publish:chrome  # uploads the Chrome build to the Chrome Web Store and submits it
 ```
 
 `npm start` and `npm run start:chrome` use a fresh, temporary browser profile, so your own
@@ -125,6 +126,10 @@ Copy `.env.example` to `.env` and fill in `WEB_EXT_API_KEY` (the "JWT issuer") a
 `WEB_EXT_API_SECRET` (the "JWT secret"). `.env` is ignored by git and is never committed.
 The signed `.xpi` is saved in `web-ext-artifacts/`. Mozilla signs each version only once, so
 raise `version` in `manifest.json` before signing again.
+
+`npm run publish:chrome` reads the Chrome Web Store keys from the same `.env` file
+(`EXTENSION_ID`, `PUBLISHER_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`; see
+`.env.example`). The new version goes live after the store's review.
 
 ## Project layout
 
@@ -200,11 +205,20 @@ Both are automated with GitHub Actions:
    Firefox package signed by Mozilla as an unlisted add-on, builds the Chrome package, and
    publishes a GitHub release with `video-resume-firefox-<version>.xpi`,
    `video-resume-chrome-<version>.zip` and that version's changelog as the release notes.
+   Then it uploads the Chrome package to the Chrome Web Store and submits it for review.
 
 Signing needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/)
 stored as two repository secrets (**Settings → Secrets and variables → Actions**):
 `AMO_JWT_ISSUER` (the "JWT issuer") and `AMO_JWT_SECRET` (the "JWT secret"). Without them the
 release workflow stops with an error and publishes nothing.
+
+Publishing to the Chrome Web Store needs five more secrets: `CWS_EXTENSION_ID`,
+`CWS_PUBLISHER_ID`, `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` and `CWS_REFRESH_TOKEN` (the
+[guide](https://github.com/fregante/chrome-webstore-upload-keys) explains how to create the
+Google OAuth keys). Without them the store step is skipped; the GitHub release is still
+published. The very first version has to be uploaded by hand in the
+[developer dashboard](https://chrome.google.com/webstore/devconsole), which creates the
+store item and its extension id.
 
 To publish a new version, raise `version` in `manifest.json` and push to the main branch.
 Mozilla signs each version only once, so every release needs a new version number.

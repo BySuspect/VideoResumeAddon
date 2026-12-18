@@ -14,9 +14,11 @@
     "build": "npm run build:firefox && npm run build:chrome",
     "build:firefox": "web-ext build",
     "build:chrome": "node scripts/chrome.mjs && web-ext build --no-config-discovery --source-dir dist/chrome --artifacts-dir web-ext-artifacts --filename video-resume-chrome-{version}.zip --overwrite-dest",
-    "sign": "node --env-file=.env node_modules/web-ext/bin/web-ext.js sign"
+    "sign": "node --env-file=.env node_modules/web-ext/bin/web-ext.js sign",
+    "publish:chrome": "node scripts/chrome.mjs && node --env-file=.env node_modules/chrome-webstore-upload-cli/source/cli.js --source dist/chrome"
   },
   "devDependencies": {
+    "chrome-webstore-upload-cli": "^4.0.2",
     "web-ext": "^8.0.0"
   }
 }

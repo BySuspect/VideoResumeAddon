@@ -109,6 +109,7 @@ npm run build           # Firefox ve Chrome paketleri, web-ext-artifacts/ içine
 npm run build:firefox   # sadece Firefox paketi (imzasız)
 npm run build:chrome    # sadece Chrome paketi (paketlenmemiş hâli dist/chrome içinde kalır)
 npm run sign            # Mozilla imzalı Firefox paketi, kalıcı olarak kurulur
+npm run publish:chrome  # Chrome derlemesini Chrome Web Store'a yükler ve incelemeye gönderir
 ```
 
 `npm start` ve `npm run start:chrome` yeni ve geçici bir tarayıcı profili kullanır, kendi
@@ -128,6 +129,10 @@ ile `WEB_EXT_API_SECRET` ("JWT secret") değerlerini doldur. `.env` git tarafın
 asla commit'lenmez. İmzalı `.xpi` dosyası `web-ext-artifacts/` içine kaydedilir. Mozilla her
 sürümü yalnızca bir kez imzalar, bu yüzden tekrar imzalamadan önce `manifest.json` içindeki
 `version` değerini artır.
+
+`npm run publish:chrome` Chrome Web Store anahtarlarını aynı `.env` dosyasından okur
+(`EXTENSION_ID`, `PUBLISHER_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`; bkz.
+`.env.example`). Yeni sürüm mağazanın incelemesinden sonra yayına girer.
 
 ## Proje yapısı
 
@@ -203,12 +208,20 @@ Yeni dil, ayarlardaki dil listesinde kendiliğinden görünür; tarayıcı dili 
    `manifest.json` içindeki `version` için henüz `v<sürüm>` etiketi yoksa eklentiyi denetler,
    Firefox paketini Mozilla'ya listelenmemiş eklenti olarak imzalatır, Chrome paketini derler
    ve `video-resume-firefox-<sürüm>.xpi` ile `video-resume-chrome-<sürüm>.zip` dosyalarını içeren,
-   o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar.
+   o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar. Ardından
+   Chrome paketini Chrome Web Store'a yükler ve incelemeye gönderir.
 
 İmzalama için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
 gerekir. Bunu iki depo secret'ı olarak kaydet (**Settings → Secrets and variables → Actions**):
 `AMO_JWT_ISSUER` ("JWT issuer" değeri) ve `AMO_JWT_SECRET` ("JWT secret" değeri). Bunlar yoksa
 release workflow'u hata verip durur ve hiçbir şey yayınlamaz.
+
+Chrome Web Store'da yayınlamak için beş secret daha gerekir: `CWS_EXTENSION_ID`,
+`CWS_PUBLISHER_ID`, `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` ve `CWS_REFRESH_TOKEN` (Google OAuth
+anahtarlarının nasıl oluşturulacağı [bu rehberde](https://github.com/fregante/chrome-webstore-upload-keys)
+anlatılıyor). Bunlar yoksa mağaza adımı atlanır; GitHub release'i yine de yayınlanır. İlk sürüm
+[geliştirici panelinden](https://chrome.google.com/webstore/devconsole) elle yüklenmelidir;
+mağaza öğesi ve eklenti kimliği bu sırada oluşur.
 
 Yeni bir sürüm yayınlamak için `manifest.json` içindeki `version` değerini artır ve ana dala
 push et. Mozilla her sürümü yalnızca bir kez imzalar, bu yüzden her release yeni bir sürüm

@@ -7,12 +7,19 @@
 #                                       Firefox can install it permanently
 #   video-resume-chrome-<version>.zip   for Chrome and other Chromium browsers
 #                                       (unzip and use "Load unpacked")
+# The Chrome package is then uploaded to the Chrome Web Store and submitted for review.
 #
 # Signing needs two repository secrets with an addons.mozilla.org API key
 # (https://addons.mozilla.org/developers/addon/api/key/):
 #   AMO_JWT_ISSUER  the "JWT issuer" value
 #   AMO_JWT_SECRET  the "JWT secret" value
 # Mozilla signs each version only once: bump the version in manifest.json for every release.
+#
+# Publishing to the Chrome Web Store needs these secrets (see .env.example for where to find
+# them); without them that step is skipped:
+#   CWS_EXTENSION_ID, CWS_PUBLISHER_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN
+# The first version has to be uploaded by hand in the developer dashboard, which creates the
+# item and its extension id.
 name: Release
 
 on:
@@ -114,3 +121,20 @@ jobs:
             --title "v$VERSION" \
             --notes-file dist/notes.md \
             --target "$(git rev-parse HEAD)"
+
+      # Runs after the GitHub release, so a store problem never blocks it.
+      - name: Publish to the Chrome Web Store
+        if: steps.version.outputs.release == 'true'
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -z "$EXTENSION_ID" ] || [ -z "$PUBLISHER_ID" ] || [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "::warning::Chrome Web Store secrets are not set; skipping the store upload."
+            exit 0
+          fi
+          npx chrome-webstore-upload --source "dist/video-resume-chrome-$VERSION.zip"
