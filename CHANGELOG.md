@@ -17,6 +17,7 @@ This file is generated from the git history by `.github/scripts/changelog.py`; d
 
 ### Changed
 
+- Trim whitespace from signing and store secrets ([da978d5](https://github.com/BySuspect/VideoResumeAddon/commit/da978d5554328024d3efe5cd841a6a89abfc13f1))
 - Bump version to 0.3.0 ([a3e721a](https://github.com/BySuspect/VideoResumeAddon/commit/a3e721a0c0aa5c9ff7ecc5218958f9417d400699))
 - Keep the page bridge target marked and let the store step fail softly ([d0898df](https://github.com/BySuspect/VideoResumeAddon/commit/d0898dfa3a8ab51edd1ed9d7da524ec68e60c65a))
 - Update previews and store screenshots to the new design ([f9da1f9](https://github.com/BySuspect/VideoResumeAddon/commit/f9da1f91a66f9f1ae4d8bd7bb0d5c1a64138fbb3))
