@@ -3,27 +3,54 @@
 All notable changes to this project are listed here.
 This file is generated from the git history by `.github/scripts/changelog.py`; don't edit it by hand.
 
+## [0.3.0] - 2026-12-18
+
+### Added
+
+- Add about page, themes and a refreshed popup design ([457bfe5](https://github.com/BySuspect/VideoResumeAddon/commit/457bfe5df265a6db8a8f0d7dcbb82bb9f0b6e14a))
+- Add Turkish store screenshots and previews ([e159640](https://github.com/BySuspect/VideoResumeAddon/commit/e159640305ebe2fda66b0aace447956dfaf803ce))
+- Add Chrome Web Store screenshots ([1a2a3f8](https://github.com/BySuspect/VideoResumeAddon/commit/1a2a3f8018455a8c7db7124f9b89e18ba4ba0163))
+- Add Chrome build and run scripts ([c4135ea](https://github.com/BySuspect/VideoResumeAddon/commit/c4135eae1784542a6df0e99422f1e6cedf473225))
+- Add Chrome compatibility layer and PNG icons ([3df7314](https://github.com/BySuspect/VideoResumeAddon/commit/3df7314df2145ce3bc2fae474a090c2c76483c28))
+- Add icon, previews and development guide to READMEs ([8e6dd78](https://github.com/BySuspect/VideoResumeAddon/commit/8e6dd789384d403e999779242d270dcd7f286d72))
+- Add web-ext scripts for local build, run and signing ([bf94237](https://github.com/BySuspect/VideoResumeAddon/commit/bf9423789bb252a6c0d45117186115490b403cc8))
+
+### Changed
+
+- Bump version to 0.3.0 ([a3e721a](https://github.com/BySuspect/VideoResumeAddon/commit/a3e721a0c0aa5c9ff7ecc5218958f9417d400699))
+- Keep the page bridge target marked and let the store step fail softly ([d0898df](https://github.com/BySuspect/VideoResumeAddon/commit/d0898dfa3a8ab51edd1ed9d7da524ec68e60c65a))
+- Update previews and store screenshots to the new design ([f9da1f9](https://github.com/BySuspect/VideoResumeAddon/commit/f9da1f91a66f9f1ae4d8bd7bb0d5c1a64138fbb3))
+- Bring back the progress bar on video cards and fix hover clipping ([91af3c7](https://github.com/BySuspect/VideoResumeAddon/commit/91af3c721e3476b9341acc0138c889375fdba9d0))
+- Document themes and the about page ([1b2c6a1](https://github.com/BySuspect/VideoResumeAddon/commit/1b2c6a1b85510b4154eed60eb4490e0f0c5a1705))
+- Publish Chrome package to the Chrome Web Store ([10d14b6](https://github.com/BySuspect/VideoResumeAddon/commit/10d14b6c47af5ec91751e386848219b5924f53cb))
+- Change Firefox add-on id to video-resume@shiroko.dev ([d341622](https://github.com/BySuspect/VideoResumeAddon/commit/d34162221f85a56f3447f0ace08ae667dea7f0e3))
+- Publish Chrome package in releases and document Chrome install ([b6dc9c4](https://github.com/BySuspect/VideoResumeAddon/commit/b6dc9c4bd99963f8fb540288ef238e30f514040e))
+- Use lowercase resources folder and ESM web-ext config ([49b1b49](https://github.com/BySuspect/VideoResumeAddon/commit/49b1b49a7c448334bc2b83a912eea37bcf27b1e5))
+- Move icon to Resources/icons and add developer info ([6114c14](https://github.com/BySuspect/VideoResumeAddon/commit/6114c142e5ccf8a14d403bec529f4639b9b60007))
+- Revert version to 0.2.0 ([a3f353d](https://github.com/BySuspect/VideoResumeAddon/commit/a3f353d57144bc7fc917e1f9efed3f7a74249632))
+- Sign release builds with Mozilla and bump to 0.2.1 ([ffca722](https://github.com/BySuspect/VideoResumeAddon/commit/ffca7224926773571478aec4ab20419657868ae6))
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
 
-- Add changelog and release workflows ([f809e01](https://github.com/BySuspect/VideoResumeAddon/commit/f809e014137926005db71b21bfb4da33f1d1f7d4))
-- Add .gitignore and .gitattributes ([95fbfe5](https://github.com/BySuspect/VideoResumeAddon/commit/95fbfe5d58806e323f3f89ecd2b2549da2af4f94))
-- Add MIT license ([32f516e](https://github.com/BySuspect/VideoResumeAddon/commit/32f516e21aeeec5065bdcf325396999a599e2977))
-- Add settings page and storage usage to popup ([08ccb90](https://github.com/BySuspect/VideoResumeAddon/commit/08ccb90c2c3ef2c6e05efb1d3a005fe6a910ac55))
-- Add English and Turkish language support ([e9480a6](https://github.com/BySuspect/VideoResumeAddon/commit/e9480a663b8d16cace2ae51c151424566129ecaf))
-- Add video count limit and retention period settings ([f88dd1b](https://github.com/BySuspect/VideoResumeAddon/commit/f88dd1b96a45132124d43528535b9c4a4c81b1d6))
-- Add Firefox extension that resumes YouTube videos where you left off ([55107ec](https://github.com/BySuspect/VideoResumeAddon/commit/55107ecd59f956393ce24ef2fdc429f458ebe5c8))
+- Add changelog and release workflows ([156321a](https://github.com/BySuspect/VideoResumeAddon/commit/156321a1a3da58de9dc37db1073f1ed295723770))
+- Add .gitignore and .gitattributes ([437c2cc](https://github.com/BySuspect/VideoResumeAddon/commit/437c2cc3591d04e66573444471212b8b785981cd))
+- Add MIT license ([48cf6cb](https://github.com/BySuspect/VideoResumeAddon/commit/48cf6cb94059b26d1c5c97685eeebefadc94f2a3))
+- Add settings page and storage usage to popup ([e05d239](https://github.com/BySuspect/VideoResumeAddon/commit/e05d2398d249f4142db46aac0b2d95e42981e5e3))
+- Add English and Turkish language support ([64c72a1](https://github.com/BySuspect/VideoResumeAddon/commit/64c72a139d750d714e0b40390680e9e8e8958043))
+- Add video count limit and retention period settings ([96f4b0f](https://github.com/BySuspect/VideoResumeAddon/commit/96f4b0f65c1bf95382191739c61016c6cd0d75f1))
+- Add Firefox extension that resumes YouTube videos where you left off ([6f6e59b](https://github.com/BySuspect/VideoResumeAddon/commit/6f6e59bba67a426521d9473cc153c60dc04058fd))
 
 ### Fixed
 
-- Fix video limit being exceeded when a removed video is saved again ([7096acc](https://github.com/BySuspect/VideoResumeAddon/commit/7096acce05f0869d979dcdda8ca76ac38dbfeb15))
+- Fix video limit being exceeded when a removed video is saved again ([f28f14c](https://github.com/BySuspect/VideoResumeAddon/commit/f28f14c2e52e4b3d9dd19a5d894052b0188cddf5))
 
 ### Changed
 
-- Update README and add Turkish translation ([9c79810](https://github.com/BySuspect/VideoResumeAddon/commit/9c798102cf62ea5cd27d20bbc4a6c0759e08e700))
-- Rewrite README in English ([c5d16e9](https://github.com/BySuspect/VideoResumeAddon/commit/c5d16e9c919f39238f6f6dcb1bd212b3a84b8277))
-- Redesign popup: fixed size, site groups, clear menu ([9a329c1](https://github.com/BySuspect/VideoResumeAddon/commit/9a329c18a902c92b029733cf54fe8a6070e6e024))
-- Apply the video limit per site ([1851dc1](https://github.com/BySuspect/VideoResumeAddon/commit/1851dc174ea0d7d2a0722820e03363cbfac4ccd0))
-- Translate code comments and messages to English ([cfb6018](https://github.com/BySuspect/VideoResumeAddon/commit/cfb6018525344b9047271a7233081c3d1ee731d1))
-- Document settings and adding new languages ([17fe52a](https://github.com/BySuspect/VideoResumeAddon/commit/17fe52a0b8e84c76cc52550514c0b32aee6ed51f))
+- Update README and add Turkish translation ([6d7ba43](https://github.com/BySuspect/VideoResumeAddon/commit/6d7ba430bae7919986f0749ebe5b8a833eedf147))
+- Rewrite README in English ([93621dc](https://github.com/BySuspect/VideoResumeAddon/commit/93621dc760de9dff6cd300f9843f6c9649002a5c))
+- Redesign popup: fixed size, site groups, clear menu ([0a7c4cb](https://github.com/BySuspect/VideoResumeAddon/commit/0a7c4cb2adb8333828c3138da7052d1f939a4d4e))
+- Apply the video limit per site ([71d1521](https://github.com/BySuspect/VideoResumeAddon/commit/71d15214175a4609f73ffd7271c8962a0501d3f2))
+- Translate code comments and messages to English ([f5ce280](https://github.com/BySuspect/VideoResumeAddon/commit/f5ce2809d11b37619b1a7c0acfe8fa112f0db3c6))
+- Document settings and adding new languages ([a3d0e01](https://github.com/BySuspect/VideoResumeAddon/commit/a3d0e0193b24a6f3dcc5c33ffbc4512f431fe24a))
