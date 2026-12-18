@@ -1,9 +1,12 @@
 # Publishes a GitHub release whenever the version in manifest.json changes.
 #
 # Runs after the Changelog workflow (so CHANGELOG.md is up to date) or by hand. If the tag
-# v<version> does not exist yet, it builds the extension, has it signed by Mozilla as an
-# unlisted add-on (so regular Firefox can install it permanently) and creates the release
-# with the signed .xpi, using that version's section of CHANGELOG.md as the release notes.
+# v<version> does not exist yet, it builds the extension for both browsers and creates the
+# release, using that version's section of CHANGELOG.md as the release notes:
+#   video-resume-firefox-<version>.xpi  signed by Mozilla as an unlisted add-on, so regular
+#                                       Firefox can install it permanently
+#   video-resume-chrome-<version>.zip   for Chrome and other Chromium browsers
+#                                       (unzip and use "Load unpacked")
 #
 # Signing needs two repository secrets with an addons.mozilla.org API key
 # (https://addons.mozilla.org/developers/addon/api/key/):
@@ -83,7 +86,15 @@ jobs:
         run: |
           npx web-ext sign --artifacts-dir signed
           mkdir -p dist
-          mv signed/*.xpi "dist/video-resume-$VERSION.xpi"
+          mv signed/*.xpi "dist/video-resume-firefox-$VERSION.xpi"
+
+      - name: Build the Chrome package
+        if: steps.version.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm run build:chrome
+          mv "web-ext-artifacts/video-resume-chrome-$VERSION.zip" dist/
 
       - name: Write the release notes
         if: steps.version.outputs.release == 'true'
@@ -97,7 +108,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" "dist/video-resume-$VERSION.xpi" \
+          gh release create "v$VERSION" \
+            "dist/video-resume-firefox-$VERSION.xpi" \
+            "dist/video-resume-chrome-$VERSION.zip" \
             --title "v$VERSION" \
             --notes-file dist/notes.md \
             --target "$(git rev-parse HEAD)"

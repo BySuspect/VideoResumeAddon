@@ -6,10 +6,11 @@
 
 **Her videoya tam kaldığın yerden devam et.**
 
-Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam ettiren bir Firefox eklentisi.
+Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam ettiren bir Firefox ve Chrome eklentisi.
 
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
-[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#kurulum)
+[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
+[![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [English](README.md) | **Türkçe**
@@ -63,38 +64,63 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
 
 ## Kurulum
 
-### Release dosyasından
+Tarayıcına uygun dosyayı en son [release](../../releases/latest) sayfasından indir.
 
-En son sürümün `.xpi` dosyasını [Releases](../../releases) sayfasından indir.
+### Firefox
 
-Release dosyaları Mozilla tarafından **imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden
-normal Firefox bunları kalıcı olarak kurar: `.xpi` dosyasını Firefox'ta aç ya da bir Firefox
-penceresine sürükle ve onayla. Eklenti Firefox yeniden başlatılınca da kalır.
+1. `video-resume-firefox-<sürüm>.xpi` dosyasını indir.
+2. Dosyayı Firefox'ta aç (ya da bir Firefox penceresine sürükle) ve onayla.
+
+Dosya **Mozilla tarafından imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden normal
+Firefox'ta yeniden başlatmadan sonra da kurulu kalır. Firefox 128 veya daha yenisi gerekir.
+
+### Chrome
+
+Chrome ve diğer Chromium tabanlı tarayıcılarda (Edge, Brave, Opera, Vivaldi), 111 veya daha
+yeni sürümlerde çalışır.
+
+1. `video-resume-chrome-<sürüm>.zip` dosyasını indir ve silmeyeceğin bir klasöre çıkar.
+2. `chrome://extensions` adresini aç ve sağ üstten **Geliştirici modu**nu aç.
+3. **Paketlenmemiş öğe yükle** düğmesine tıkla ve çıkardığın klasörü seç.
+
+Eklenti yeniden başlatmadan sonra da kurulu kalır. Klasörü silme: Chrome eklentiyi oradan
+yükler. Güncellemek için yeni sürümü aynı klasörün üzerine çıkar ve `chrome://extensions`
+sayfasında eklentinin yenile düğmesine tıkla.
 
 ### Kaynak koddan
 
 1. Bu depoyu klonla ya da indir.
-2. Firefox'ta `about:debugging#/runtime/this-firefox` adresini aç.
-3. **Geçici Eklenti Yükle…** düğmesine tıkla ve `manifest.json` dosyasını seç.
-
-Bu şekilde yüklenen eklenti Firefox kapanınca kaldırılır. Kalıcı kurulum için release
-dosyasını kullan ya da [kendi derlemeni imzalat](#geliştirme).
-
-Firefox 128 veya daha yeni bir sürüm gerekir.
+2. Firefox: `about:debugging#/runtime/this-firefox` adresini aç, **Geçici Eklenti Yükle…**
+   düğmesine tıkla ve `manifest.json` dosyasını seç (Firefox kapanınca kaldırılır).
+3. Chrome: `npm install` ve `npm run build:chrome` komutlarını çalıştır, sonra `dist/chrome`
+   klasörünü yukarıdaki gibi **Paketlenmemiş öğe yükle** ile yükle.
 
 ## Geliştirme
 
-[Node.js](https://nodejs.org/) 20.6 veya daha yenisi ve Firefox gerekir.
+[Node.js](https://nodejs.org/) 20.6 veya daha yenisi, ayrıca Firefox ve/veya Chrome (ya da
+Chromium) gerekir.
 
 ```bash
-npm install        # web-ext'i kurar
-npm start          # eklentiyle Firefox'u açar, dosyalar değişince eklentiyi yeniden yükler
-npm run lint       # eklentiyi sorunlara karşı denetler
-npm run build      # imzasız paket, web-ext-artifacts/ içine
-npm run sign       # Mozilla imzalı paket, kalıcı olarak kurulur
+npm install             # web-ext'i kurar
+npm start               # eklentiyle Firefox'u açar, dosyalar değişince eklentiyi yeniden yükler
+npm run start:chrome    # aynısı Chrome/Chromium'da
+npm run lint            # eklentiyi sorunlara karşı denetler
+npm run build           # Firefox ve Chrome paketleri, web-ext-artifacts/ içine
+npm run build:firefox   # sadece Firefox paketi (imzasız)
+npm run build:chrome    # sadece Chrome paketi (paketlenmemiş hâli dist/chrome içinde kalır)
+npm run sign            # Mozilla imzalı Firefox paketi, kalıcı olarak kurulur
 ```
 
-`npm start` yeni ve geçici bir Firefox profili kullanır, kendi profiline dokunmaz.
+`npm start` ve `npm run start:chrome` yeni ve geçici bir tarayıcı profili kullanır, kendi
+profiline dokunmaz.
+
+Kaynak kod Firefox için yazılır ve `manifest.json` Firefox manifest'idir. `scripts/chrome.mjs`
+Chrome sürümünü bundan üretir: arka plan bir service worker olarak çalışır
+(`src/service-worker.js`), SVG simgenin yerine PNG simgeler kullanılır ve content script'lerin
+YouTube oynatıcı API'sini çağırabilmesi için `src/content/page-bridge.js` sayfanın içinde
+çalışır (Firefox buna `wrappedJSObject` ile doğrudan izin verir). PNG simgeler `icon.svg`
+dosyasından üretilir; simgeyi değiştirirsen onları yeniden üret, örneğin
+`for n in 16 32 48 128; do rsvg-convert -w $n -h $n resources/icons/icon.svg -o resources/icons/icon-$n.png; done`.
 
 `npm run sign` için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
 gerekir. `.env.example` dosyasını `.env` olarak kopyala ve `WEB_EXT_API_KEY` ("JWT issuer")
@@ -106,9 +132,11 @@ sürümü yalnızca bir kez imzalar, bu yüzden tekrar imzalamadan önce `manife
 ## Proje yapısı
 
 ```
-manifest.json
+manifest.json             Firefox manifest'i (Chrome'unki bundan üretilir)
 src/
   background.js           süresi dolan ve limiti aşan kayıtları siler
+  service-worker.js       Chrome arka plan giriş noktası (background.js'i yükler)
+  shared/browser.js       `browser.*` API'sinin Chrome'da da çalışmasını sağlar
   shared/settings.js      ayarlar, varsayılanlar, limit uygulama, kullanılan alan
   shared/sites.js         desteklenen sitelerin görünen adları
   i18n/
@@ -116,14 +144,18 @@ src/
     locales/<kod>.js      dil sözlükleri (en.js yedek dildir)
   content/
     core.js               siteden bağımsız takip ve geri yükleme mantığı
+    page.js               YouTube oynatıcı API'si gibi sayfa nesnelerini çağırır
+    page-bridge.js        page.js'in sayfa tarafındaki yarısı (sadece Chrome)
     sites/youtube.js      YouTube adaptörü
 popup/                    araç çubuğu penceresi (geçmiş + ayarlar)
-_locales/                 eklenti adı ve açıklaması için Firefox çevirileri
+_locales/                 eklenti adı ve açıklaması için çeviriler
 resources/
-  icons/icon.svg          eklenti simgesi
+  icons/icon.svg          eklenti simgesi (Firefox)
+  icons/icon-<boyut>.png  simgenin PNG kopyaları (Chrome)
   previews/               bu README için ekran görüntüleri (pakete girmez)
-package.json              web-ext için npm script'leri
-web-ext-config.mjs        web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
+scripts/chrome.mjs        Chrome sürümünü dist/chrome içine derler
+package.json              npm script'leri
+web-ext-config.mjs        Firefox için web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
 .github/
   workflows/              changelog ve release otomasyonu
   scripts/changelog.py    CHANGELOG.md dosyasını git geçmişinden oluşturur
@@ -138,6 +170,10 @@ web-ext-config.mjs        web-ext ayarları (pakete giren dosyalar, imzalama kan
    `js` listesi YouTube girdisindekiyle aynı olsun, yalnızca son dosya
    `src/content/sites/<site>.js` olsun.
 3. Popup'ın grup başlığında görünmesi için sitenin adını `src/shared/sites.js` dosyasına ekle.
+
+Chrome manifest'i yeni `content_scripts` girdilerini otomatik olarak alır. Adaptörün sayfanın
+kendi JavaScript nesnelerine (YouTube oynatıcısı gibi) erişmesi gerekiyorsa bunları iki
+tarayıcıda da çalışan `VideoResume.page.call(element, method, ...args)` ile çağır.
 
 Adaptörün en önemli görevi `getVideoId()`: oynatıcıda **gerçekten yüklü** olan videonun sabit
 bir kimliğini döndürmeli (video hâlâ yükleniyorsa `null`); aksi halde bir videonun konumu
@@ -165,8 +201,9 @@ Yeni dil, ayarlardaki dil listesinde kendiliğinden görünür; tarayıcı dili 
    `Fix…` → Fixed, `Remove…` → Removed, diğerleri → Changed. Merge commit'leri atlanır.
 2. **Release** (`.github/workflows/release.yml`): changelog workflow'undan sonra çalışır.
    `manifest.json` içindeki `version` için henüz `v<sürüm>` etiketi yoksa eklentiyi denetler,
-   Mozilla'ya listelenmemiş eklenti olarak imzalatır ve imzalı `video-resume-<sürüm>.xpi`
-   dosyasıyla, o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar.
+   Firefox paketini Mozilla'ya listelenmemiş eklenti olarak imzalatır, Chrome paketini derler
+   ve `video-resume-firefox-<sürüm>.xpi` ile `video-resume-chrome-<sürüm>.zip` dosyalarını içeren,
+   o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar.
 
 İmzalama için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
 gerekir. Bunu iki depo secret'ı olarak kaydet (**Settings → Secrets and variables → Actions**):

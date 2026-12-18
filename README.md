@@ -6,10 +6,11 @@
 
 **Pick up every video right where you left off.**
 
-A Firefox extension that remembers how far you watched and resumes from there next time.
+A Firefox and Chrome extension that remembers how far you watched and resumes from there next time.
 
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
-[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#installation)
+[![Firefox 128+](https://img.shields.io/badge/Firefox-128%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
+[![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** | [Türkçe](README.tr.md)
@@ -63,38 +64,61 @@ Close the tab, come back to the same video later, and it continues from the same
 
 ## Installation
 
-### From a release
+Download the file for your browser from the latest [release](../../releases/latest).
 
-Download the `.xpi` file of the latest version from the [Releases](../../releases) page.
+### Firefox
 
-Release files are **signed by Mozilla** (as an unlisted add-on), so regular Firefox installs
-them permanently: open the `.xpi` in Firefox, or drag it onto a Firefox window, and confirm.
-Firefox keeps the extension after a restart.
+1. Download `video-resume-firefox-<version>.xpi`.
+2. Open it in Firefox (or drag it onto a Firefox window) and confirm.
+
+The file is **signed by Mozilla** (as an unlisted add-on), so regular Firefox keeps it
+installed after a restart. Requires Firefox 128 or newer.
+
+### Chrome
+
+Works in Chrome and other Chromium browsers (Edge, Brave, Opera, Vivaldi), version 111 or newer.
+
+1. Download `video-resume-chrome-<version>.zip` and unzip it to a folder you will keep.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the unzipped folder.
+
+The extension stays installed after a restart. Don't delete the folder: Chrome loads the
+extension from there. To update, unzip the new version over the same folder and click the
+reload button of the extension in `chrome://extensions`.
 
 ### From source
 
 1. Clone or download this repository.
-2. Open `about:debugging#/runtime/this-firefox` in Firefox.
-3. Click **Load Temporary Add-on…** and pick the `manifest.json` file.
-
-An add-on loaded this way is removed when Firefox closes. For a permanent install, use a
-release file or [sign your own build](#development).
-
-Requires Firefox 128 or newer.
+2. Firefox: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and
+   pick `manifest.json` (removed when Firefox closes).
+3. Chrome: run `npm install` and `npm run build:chrome`, then load the `dist/chrome` folder
+   with **Load unpacked** as above.
 
 ## Development
 
-Needs [Node.js](https://nodejs.org/) 20.6 or newer and Firefox.
+Needs [Node.js](https://nodejs.org/) 20.6 or newer, and Firefox and/or Chrome (or Chromium).
 
 ```bash
-npm install        # installs web-ext
-npm start          # opens Firefox with the extension and reloads it when files change
-npm run lint       # checks the extension for problems
-npm run build      # unsigned package in web-ext-artifacts/
-npm run sign       # package signed by Mozilla, installs permanently
+npm install             # installs web-ext
+npm start               # opens Firefox with the extension, reloads it when files change
+npm run start:chrome    # same in Chrome/Chromium
+npm run lint            # checks the extension for problems
+npm run build           # Firefox and Chrome packages in web-ext-artifacts/
+npm run build:firefox   # only the Firefox package (unsigned)
+npm run build:chrome    # only the Chrome package (also leaves the unpacked build in dist/chrome)
+npm run sign            # Firefox package signed by Mozilla, installs permanently
 ```
 
-`npm start` uses a fresh, temporary Firefox profile, so your own profile is not touched.
+`npm start` and `npm run start:chrome` use a fresh, temporary browser profile, so your own
+profile is not touched.
+
+The source is written for Firefox, and `manifest.json` is the Firefox manifest.
+`scripts/chrome.mjs` builds the Chrome version from it: the background runs as a service
+worker (`src/service-worker.js`), PNG icons replace the SVG, and `src/content/page-bridge.js`
+runs in the page so content scripts can call the YouTube player API (Firefox allows that
+directly through `wrappedJSObject`). The PNG icons are made from `icon.svg`; after changing the
+icon, regenerate them, for example with
+`for n in 16 32 48 128; do rsvg-convert -w $n -h $n resources/icons/icon.svg -o resources/icons/icon-$n.png; done`.
 
 `npm run sign` needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/).
 Copy `.env.example` to `.env` and fill in `WEB_EXT_API_KEY` (the "JWT issuer") and
@@ -105,9 +129,11 @@ raise `version` in `manifest.json` before signing again.
 ## Project layout
 
 ```
-manifest.json
+manifest.json             Firefox manifest (the Chrome one is generated from it)
 src/
   background.js           removes expired entries and entries over the limit
+  service-worker.js       Chrome background entry point (loads background.js)
+  shared/browser.js       makes `browser.*` work in Chrome too
   shared/settings.js      settings, defaults, limit enforcement, storage usage
   shared/sites.js         display names of supported sites
   i18n/
@@ -115,14 +141,18 @@ src/
     locales/<code>.js     dictionaries (en.js is the fallback)
   content/
     core.js               site-independent tracking and restore logic
+    page.js               calls page objects such as the YouTube player API
+    page-bridge.js        page-side half of page.js (Chrome only)
     sites/youtube.js      YouTube adapter
 popup/                    toolbar popup (history + settings)
-_locales/                 Firefox translations of the extension name and description
+_locales/                 translations of the extension name and description
 resources/
-  icons/icon.svg          extension icon
+  icons/icon.svg          extension icon (Firefox)
+  icons/icon-<size>.png   PNG copies of the icon (Chrome)
   previews/               screenshots for this README (not packaged)
-package.json              npm scripts for web-ext
-web-ext-config.mjs        web-ext settings (packaged files, signing channel)
+scripts/chrome.mjs        builds the Chrome version into dist/chrome
+package.json              npm scripts
+web-ext-config.mjs        web-ext settings for Firefox (packaged files, signing channel)
 .github/
   workflows/              changelog and release automation
   scripts/changelog.py    builds CHANGELOG.md from the git history
@@ -135,6 +165,10 @@ web-ext-config.mjs        web-ext settings (packaged files, signing channel)
 2. In `manifest.json`, add a new `content_scripts` entry with the site's `matches` patterns. Its
    `js` list is the same as the YouTube entry's, except the last file is `src/content/sites/<site>.js`.
 3. Add the site's display name to `src/shared/sites.js` so the popup can title its group.
+
+The Chrome manifest picks up new `content_scripts` entries automatically. If the adapter needs
+the page's own JavaScript objects (like the YouTube player), call them through
+`VideoResume.page.call(element, method, ...args)`, which works in both browsers.
 
 The adapter's key job is `getVideoId()`: it must return a stable id of the video **actually
 loaded** in the player (`null` while it is still loading); otherwise one video's position can
@@ -162,9 +196,10 @@ Both are automated with GitHub Actions:
    Commits are grouped by the first word of their message: `Add…` → Added, `Fix…` → Fixed,
    `Remove…` → Removed, anything else → Changed. Merge commits are skipped.
 2. **Release** (`.github/workflows/release.yml`): runs after the changelog workflow. If the
-   `version` in `manifest.json` has no `v<version>` tag yet, it lints the extension, has it
-   signed by Mozilla as an unlisted add-on, and publishes a GitHub release with the signed
-   `video-resume-<version>.xpi` and that version's changelog as the release notes.
+   `version` in `manifest.json` has no `v<version>` tag yet, it lints the extension, has the
+   Firefox package signed by Mozilla as an unlisted add-on, builds the Chrome package, and
+   publishes a GitHub release with `video-resume-firefox-<version>.xpi`,
+   `video-resume-chrome-<version>.zip` and that version's changelog as the release notes.
 
 Signing needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/)
 stored as two repository secrets (**Settings → Secrets and variables → Actions**):
