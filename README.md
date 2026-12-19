@@ -75,8 +75,7 @@ Close the tab, come back to the same video later, and it continues from the same
 1. Download `video-resume-firefox-<version>.xpi` from the latest [release](../../releases/latest).
 2. Open it in Firefox (or drag it onto a Firefox window) and confirm.
 
-The file is **signed by Mozilla** (as an unlisted add-on), so regular Firefox keeps it
-installed after a restart. Requires Firefox 140 or newer.
+The file is **signed by Mozilla**, so regular Firefox keeps it installed after a restart. Requires Firefox 140 or newer.
 
 ### Chrome
 
@@ -115,7 +114,7 @@ npm run lint            # checks the extension for problems
 npm run build           # Firefox and Chrome packages in web-ext-artifacts/
 npm run build:firefox   # only the Firefox package (unsigned)
 npm run build:chrome    # only the Chrome package (also leaves the unpacked build in dist/chrome)
-npm run sign            # Firefox package signed by Mozilla, installs permanently
+npm run publish:firefox # submits the Firefox version to addons.mozilla.org
 npm run publish:chrome  # uploads the Chrome build to the Chrome Web Store and submits it
 ```
 
@@ -130,11 +129,12 @@ directly through `wrappedJSObject`). The PNG icons are made from `icon.svg`; aft
 icon, regenerate them, for example with
 `for n in 16 32 48 128; do rsvg-convert -w $n -h $n resources/icons/icon.svg -o resources/icons/icon-$n.png; done`.
 
-`npm run sign` needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/).
+`npm run publish:firefox` needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/).
 Copy `.env.example` to `.env` and fill in `WEB_EXT_API_KEY` (the "JWT issuer") and
 `WEB_EXT_API_SECRET` (the "JWT secret"). `.env` is ignored by git and is never committed.
-The signed `.xpi` is saved in `web-ext-artifacts/`. Mozilla signs each version only once, so
-raise `version` in `manifest.json` before signing again.
+It waits up to 15 minutes for the approval and then saves the signed `.xpi` in
+`web-ext-artifacts/`; run it again later if the review takes longer. Mozilla accepts each
+version only once, so raise `version` in `manifest.json` for every submission.
 
 `npm run publish:chrome` reads the Chrome Web Store keys from the same `.env` file
 (`EXTENSION_ID`, `PUBLISHER_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`; see
@@ -166,8 +166,9 @@ resources/
   icons/icon.svg          extension icon (Firefox)
   icons/icon-<size>.png   PNG copies of the icon (Chrome)
   previews/               screenshots for this README (not packaged)
-  store/<lang>/           Chrome Web Store screenshots and promo tiles (not packaged)
+  store/<lang>/           store texts, screenshots and promo tiles (not packaged)
 scripts/chrome.mjs        builds the Chrome version into dist/chrome
+scripts/amo.mjs           publishes the Firefox version on addons.mozilla.org
 package.json              npm scripts
 web-ext-config.mjs        web-ext settings for Firefox (packaged files, signing channel)
 .github/
@@ -223,16 +224,20 @@ Both are automated with GitHub Actions:
    Commits are grouped by the first word of their message: `Add…` → Added, `Fix…` → Fixed,
    `Remove…` → Removed, anything else → Changed. Merge commits are skipped.
 2. **Release** (`.github/workflows/release.yml`): runs after the changelog workflow. If the
-   `version` in `manifest.json` has no `v<version>` tag yet, it lints the extension, has the
-   Firefox package signed by Mozilla as an unlisted add-on, builds the Chrome package, and
+   `version` in `manifest.json` has no `v<version>` tag yet, it lints the extension, publishes
+   the Firefox version on addons.mozilla.org (`scripts/amo.mjs`), builds the Chrome package, and
    publishes a GitHub release with `video-resume-firefox-<version>.xpi`,
    `video-resume-chrome-<version>.zip` and that version's changelog as the release notes.
    Then it uploads the Chrome package to the Chrome Web Store and submits it for review.
+   If Mozilla has not approved the version within 15 minutes, the release is published without
+   the `.xpi`; the next run adds it once it is approved.
 
-Signing needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/)
+Firefox publishing needs an [addons.mozilla.org API key](https://addons.mozilla.org/developers/addon/api/key/)
 stored as two repository secrets (**Settings → Secrets and variables → Actions**):
 `AMO_JWT_ISSUER` (the "JWT issuer") and `AMO_JWT_SECRET` (the "JWT secret"). Without them the
-release workflow stops with an error and publishes nothing.
+release workflow stops with an error and publishes nothing. The first public version has to be
+uploaded by hand in the [Developer Hub](https://addons.mozilla.org/developers/), where the
+listing details are filled in (texts in `resources/store/<lang>/listing.md`).
 
 Publishing to the Chrome Web Store needs five more secrets: `CWS_EXTENSION_ID`,
 `CWS_PUBLISHER_ID`, `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` and `CWS_REFRESH_TOKEN` (the
@@ -243,7 +248,7 @@ published. The very first version has to be uploaded by hand in the
 store item and its extension id.
 
 To publish a new version, raise `version` in `manifest.json` and push to the main branch.
-Mozilla signs each version only once, so every release needs a new version number.
+Mozilla accepts each version only once, so every release needs a new version number.
 Both workflows can also be started by hand from the **Actions** tab.
 
 ## License

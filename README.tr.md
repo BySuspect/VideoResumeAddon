@@ -76,7 +76,7 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
    dosyasını indir.
 2. Dosyayı Firefox'ta aç (ya da bir Firefox penceresine sürükle) ve onayla.
 
-Dosya **Mozilla tarafından imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden normal
+Dosya **Mozilla tarafından imzalanmıştır**, bu yüzden normal
 Firefox'ta yeniden başlatmadan sonra da kurulu kalır. Firefox 140 veya daha yenisi gerekir.
 
 ### Chrome
@@ -118,7 +118,7 @@ npm run lint            # eklentiyi sorunlara karşı denetler
 npm run build           # Firefox ve Chrome paketleri, web-ext-artifacts/ içine
 npm run build:firefox   # sadece Firefox paketi (imzasız)
 npm run build:chrome    # sadece Chrome paketi (paketlenmemiş hâli dist/chrome içinde kalır)
-npm run sign            # Mozilla imzalı Firefox paketi, kalıcı olarak kurulur
+npm run publish:firefox # Firefox sürümünü addons.mozilla.org'a gönderir
 npm run publish:chrome  # Chrome derlemesini Chrome Web Store'a yükler ve incelemeye gönderir
 ```
 
@@ -133,12 +133,13 @@ YouTube oynatıcı API'sini çağırabilmesi için `src/content/page-bridge.js` 
 dosyasından üretilir; simgeyi değiştirirsen onları yeniden üret, örneğin
 `for n in 16 32 48 128; do rsvg-convert -w $n -h $n resources/icons/icon.svg -o resources/icons/icon-$n.png; done`.
 
-`npm run sign` için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
+`npm run publish:firefox` için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
 gerekir. `.env.example` dosyasını `.env` olarak kopyala ve `WEB_EXT_API_KEY` ("JWT issuer")
 ile `WEB_EXT_API_SECRET` ("JWT secret") değerlerini doldur. `.env` git tarafından yok sayılır,
-asla commit'lenmez. İmzalı `.xpi` dosyası `web-ext-artifacts/` içine kaydedilir. Mozilla her
-sürümü yalnızca bir kez imzalar, bu yüzden tekrar imzalamadan önce `manifest.json` içindeki
-`version` değerini artır.
+asla commit'lenmez. Komut onayı en fazla 15 dakika bekler, sonra imzalı
+`.xpi` dosyasını `web-ext-artifacts/` içine kaydeder; inceleme uzarsa daha sonra tekrar
+çalıştır. Mozilla her sürümü yalnızca bir kez kabul eder, bu yüzden her gönderimde
+`manifest.json` içindeki `version` değerini artır.
 
 `npm run publish:chrome` Chrome Web Store anahtarlarını aynı `.env` dosyasından okur
 (`EXTENSION_ID`, `PUBLISHER_ID`, `CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`; bkz.
@@ -170,8 +171,9 @@ resources/
   icons/icon.svg          eklenti simgesi (Firefox)
   icons/icon-<boyut>.png  simgenin PNG kopyaları (Chrome)
   previews/               bu README için ekran görüntüleri (pakete girmez)
-  store/<dil>/            Chrome Web Store ekran görüntüleri ve tanıtım görselleri (pakete girmez)
+  store/<dil>/            mağaza metinleri, ekran görüntüleri ve tanıtım görselleri (pakete girmez)
 scripts/chrome.mjs        Chrome sürümünü dist/chrome içine derler
+scripts/amo.mjs           Firefox sürümünü addons.mozilla.org'da yayınlar
 package.json              npm script'leri
 web-ext-config.mjs        Firefox için web-ext ayarları (pakete giren dosyalar, imzalama kanalı)
 .github/
@@ -230,15 +232,18 @@ Yeni dil, ayarlardaki dil listesinde kendiliğinden görünür; tarayıcı dili 
    `Fix…` → Fixed, `Remove…` → Removed, diğerleri → Changed. Merge commit'leri atlanır.
 2. **Release** (`.github/workflows/release.yml`): changelog workflow'undan sonra çalışır.
    `manifest.json` içindeki `version` için henüz `v<sürüm>` etiketi yoksa eklentiyi denetler,
-   Firefox paketini Mozilla'ya listelenmemiş eklenti olarak imzalatır, Chrome paketini derler
+   Firefox sürümünü addons.mozilla.org'da yayınlar (`scripts/amo.mjs`), Chrome paketini derler
    ve `video-resume-firefox-<sürüm>.xpi` ile `video-resume-chrome-<sürüm>.zip` dosyalarını içeren,
    o sürümün changelog'unu açıklama olarak kullanan bir GitHub release'i yayınlar. Ardından
-   Chrome paketini Chrome Web Store'a yükler ve incelemeye gönderir.
+   Chrome paketini Chrome Web Store'a yükler ve incelemeye gönderir. Mozilla sürümü 15 dakika
+   içinde onaylamazsa release `.xpi` olmadan yayınlanır; onaydan sonraki ilk çalışma dosyayı ekler.
 
-İmzalama için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
+Firefox'ta yayınlamak için bir [addons.mozilla.org API anahtarı](https://addons.mozilla.org/developers/addon/api/key/)
 gerekir. Bunu iki depo secret'ı olarak kaydet (**Settings → Secrets and variables → Actions**):
 `AMO_JWT_ISSUER` ("JWT issuer" değeri) ve `AMO_JWT_SECRET` ("JWT secret" değeri). Bunlar yoksa
-release workflow'u hata verip durur ve hiçbir şey yayınlamaz.
+release workflow'u hata verip durur ve hiçbir şey yayınlamaz. Herkese açık ilk sürüm
+[Developer Hub](https://addons.mozilla.org/developers/) üzerinden elle yüklenmeli ve mağaza
+bilgileri orada doldurulmalıdır (metinler `resources/store/<dil>/listing.md` içinde).
 
 Chrome Web Store'da yayınlamak için beş secret daha gerekir: `CWS_EXTENSION_ID`,
 `CWS_PUBLISHER_ID`, `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` ve `CWS_REFRESH_TOKEN` (Google OAuth
@@ -248,7 +253,7 @@ anlatılıyor). Bunlar yoksa mağaza adımı atlanır; GitHub release'i yine de 
 mağaza öğesi ve eklenti kimliği bu sırada oluşur.
 
 Yeni bir sürüm yayınlamak için `manifest.json` içindeki `version` değerini artır ve ana dala
-push et. Mozilla her sürümü yalnızca bir kez imzalar, bu yüzden her release yeni bir sürüm
+push et. Mozilla her sürümü yalnızca bir kez kabul eder, bu yüzden her release yeni bir sürüm
 numarası ister. İki workflow da **Actions** sekmesinden elle başlatılabilir.
 
 ## Lisans

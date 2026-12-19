@@ -27,7 +27,8 @@ export default {
     startUrl: ['https://www.youtube.com/'],
   },
   sign: {
-    channel: 'unlisted',
-    approvalTimeout: 1800000,
+    // Public on addons.mozilla.org. scripts/amo.mjs waits for the approval itself.
+    channel: 'listed',
+    approvalTimeout: 0,
   },
 };

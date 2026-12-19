@@ -3,17 +3,20 @@
 # Runs after the Changelog workflow (so CHANGELOG.md is up to date) or by hand. If the tag
 # v<version> does not exist yet, it builds the extension for both browsers and creates the
 # release, using that version's section of CHANGELOG.md as the release notes:
-#   video-resume-firefox-<version>.xpi  signed by Mozilla as an unlisted add-on, so regular
-#                                       Firefox can install it permanently
+#   video-resume-firefox-<version>.xpi  signed by Mozilla, so regular Firefox can install it
+#                                       permanently
 #   video-resume-chrome-<version>.zip   for Chrome and other Chromium browsers
 #                                       (unzip and use "Load unpacked")
+# The Firefox version is published on addons.mozilla.org. If its review takes longer than the
+# workflow waits, the release is created without the .xpi; the next run (or a run started by
+# hand) adds it once the version is approved.
 # The Chrome package is then uploaded to the Chrome Web Store and submitted for review.
 #
-# Signing needs two repository secrets with an addons.mozilla.org API key
+# Firefox publishing needs two repository secrets with an addons.mozilla.org API key
 # (https://addons.mozilla.org/developers/addon/api/key/):
 #   AMO_JWT_ISSUER  the "JWT issuer" value
 #   AMO_JWT_SECRET  the "JWT secret" value
-# Mozilla signs each version only once: bump the version in manifest.json for every release.
+# Mozilla accepts each version only once: bump the version in manifest.json for every release.
 #
 # Publishing to the Chrome Web Store needs these secrets (see .env.example for where to find
 # them); without them that step is skipped:
@@ -48,15 +51,33 @@ jobs:
 
       - name: Read the version
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
             echo "Tag v$version already exists; nothing to release."
             echo "release=false" >> "$GITHUB_OUTPUT"
+            assets=$(gh release view "v$version" --json assets --jq '.assets[].name')
+            if ! grep -qxF "video-resume-firefox-$version.xpi" <<< "$assets"; then
+              echo "attach=true" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Add the signed Firefox file to the existing release
+        if: steps.version.outputs.attach == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node scripts/amo.mjs --no-submit --wait 0 --out dist
+          file="dist/video-resume-firefox-$VERSION.xpi"
+          if [ -f "$file" ]; then gh release upload "v$VERSION" "$file"; fi
 
       - name: Check the signing secrets
         if: steps.version.outputs.release == 'true'
@@ -65,7 +86,7 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
-            echo "::error::Add the AMO_JWT_ISSUER and AMO_JWT_SECRET repository secrets to sign the extension."
+            echo "::error::Add the AMO_JWT_ISSUER and AMO_JWT_SECRET repository secrets to publish the Firefox version."
             exit 1
           fi
 
@@ -83,20 +104,14 @@ jobs:
         if: steps.version.outputs.release == 'true'
         run: npx web-ext lint
 
-      # Channel, timeout and ignored files come from web-ext-config.mjs.
-      - name: Sign the extension
+      # Submits the version unless it is already on addons.mozilla.org (e.g. uploaded by hand),
+      # then waits a while for the approval. Without it the release goes out without the .xpi.
+      - name: Publish to addons.mozilla.org
         if: steps.version.outputs.release == 'true'
         env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          # Pasted secrets often end with a space or newline, which breaks the signature.
-          export WEB_EXT_API_KEY="$(printf '%s' "$AMO_JWT_ISSUER" | tr -d '[:space:]')"
-          export WEB_EXT_API_SECRET="$(printf '%s' "$AMO_JWT_SECRET" | tr -d '[:space:]')"
-          npx web-ext sign --artifacts-dir signed
-          mkdir -p dist
-          mv signed/*.xpi "dist/video-resume-firefox-$VERSION.xpi"
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node scripts/amo.mjs --out dist --wait 15
 
       - name: Build the Chrome package
         if: steps.version.outputs.release == 'true'
@@ -104,6 +119,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           npm run build:chrome
+          mkdir -p dist
           mv "web-ext-artifacts/video-resume-chrome-$VERSION.zip" dist/
 
       - name: Write the release notes
@@ -118,9 +134,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" \
-            "dist/video-resume-firefox-$VERSION.xpi" \
-            "dist/video-resume-chrome-$VERSION.zip" \
+          files=("dist/video-resume-chrome-$VERSION.zip")
+          if [ -f "dist/video-resume-firefox-$VERSION.xpi" ]; then
+            files+=("dist/video-resume-firefox-$VERSION.xpi")
+          else
+            echo "::warning::The Firefox version is still in review; run this workflow again later to add the .xpi."
+          fi
+          gh release create "v$VERSION" "${files[@]}" \
             --title "v$VERSION" \
             --notes-file dist/notes.md \
             --target "$(git rev-parse HEAD)"
