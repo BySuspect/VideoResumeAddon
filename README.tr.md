@@ -11,6 +11,7 @@ Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam e
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
 [![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/mnafiaolfjpmcdnjcecmphdmigbiiile?label=Chrome%20Web%20Store&logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [English](README.md) | **Türkçe**
@@ -69,11 +70,10 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
 
 ## Kurulum
 
-Tarayıcına uygun dosyayı en son [release](../../releases/latest) sayfasından indir.
-
 ### Firefox
 
-1. `video-resume-firefox-<sürüm>.xpi` dosyasını indir.
+1. En son [release](../../releases/latest) sayfasından `video-resume-firefox-<sürüm>.xpi`
+   dosyasını indir.
 2. Dosyayı Firefox'ta aç (ya da bir Firefox penceresine sürükle) ve onayla.
 
 Dosya **Mozilla tarafından imzalanmıştır** (listelenmemiş eklenti olarak), bu yüzden normal
@@ -84,7 +84,12 @@ Firefox'ta yeniden başlatmadan sonra da kurulu kalır. Firefox 140 veya daha ye
 Chrome ve diğer Chromium tabanlı tarayıcılarda (Edge, Brave, Opera, Vivaldi), 111 veya daha
 yeni sürümlerde çalışır.
 
-1. `video-resume-chrome-<sürüm>.zip` dosyasını indir ve silmeyeceğin bir klasöre çıkar.
+**[Chrome Web Store'dan yükle](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)**: tek tıkla kurulur ve kendini günceller.
+
+Elle kurmak istersen:
+
+1. En son [release](../../releases/latest) sayfasından `video-resume-chrome-<sürüm>.zip`
+   dosyasını indir ve silmeyeceğin bir klasöre çıkar.
 2. `chrome://extensions` adresini aç ve sağ üstten **Geliştirici modu**nu aç.
 3. **Paketlenmemiş öğe yükle** düğmesine tıkla ve çıkardığın klasörü seç.
 
@@ -165,7 +170,7 @@ resources/
   icons/icon.svg          eklenti simgesi (Firefox)
   icons/icon-<boyut>.png  simgenin PNG kopyaları (Chrome)
   previews/               bu README için ekran görüntüleri (pakete girmez)
-  store/<dil>/            Chrome Web Store ekran görüntüleri, 1280x800 (pakete girmez)
+  store/<dil>/            Chrome Web Store ekran görüntüleri ve tanıtım görselleri (pakete girmez)
 scripts/chrome.mjs        Chrome sürümünü dist/chrome içine derler
 package.json              npm script'leri
 web-ext-config.mjs        Firefox için web-ext ayarları (pakete giren dosyalar, imzalama kanalı)

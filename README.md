@@ -11,6 +11,7 @@ A Firefox and Chrome extension that remembers how far you watched and resumes fr
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
 [![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/mnafiaolfjpmcdnjcecmphdmigbiiile?label=Chrome%20Web%20Store&logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** | [Türkçe](README.tr.md)
@@ -69,11 +70,9 @@ Close the tab, come back to the same video later, and it continues from the same
 
 ## Installation
 
-Download the file for your browser from the latest [release](../../releases/latest).
-
 ### Firefox
 
-1. Download `video-resume-firefox-<version>.xpi`.
+1. Download `video-resume-firefox-<version>.xpi` from the latest [release](../../releases/latest).
 2. Open it in Firefox (or drag it onto a Firefox window) and confirm.
 
 The file is **signed by Mozilla** (as an unlisted add-on), so regular Firefox keeps it
@@ -83,7 +82,12 @@ installed after a restart. Requires Firefox 140 or newer.
 
 Works in Chrome and other Chromium browsers (Edge, Brave, Opera, Vivaldi), version 111 or newer.
 
-1. Download `video-resume-chrome-<version>.zip` and unzip it to a folder you will keep.
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)**: one click, and it updates itself.
+
+To install it by hand instead:
+
+1. Download `video-resume-chrome-<version>.zip` from the latest
+   [release](../../releases/latest) and unzip it to a folder you will keep.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the unzipped folder.
 
@@ -162,7 +166,7 @@ resources/
   icons/icon.svg          extension icon (Firefox)
   icons/icon-<size>.png   PNG copies of the icon (Chrome)
   previews/               screenshots for this README (not packaged)
-  store/<lang>/           Chrome Web Store screenshots, 1280x800 (not packaged)
+  store/<lang>/           Chrome Web Store screenshots and promo tiles (not packaged)
 scripts/chrome.mjs        builds the Chrome version into dist/chrome
 package.json              npm scripts
 web-ext-config.mjs        web-ext settings for Firefox (packaged files, signing channel)
