@@ -11,6 +11,7 @@ Bir videoyu ne kadar izlediğini hatırlayan ve bir dahaki sefere oradan devam e
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
 [![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
+[![Firefox Add-ons](https://img.shields.io/amo/v/video-resume-ext?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/video-resume-ext/)
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/mnafiaolfjpmcdnjcecmphdmigbiiile?label=Chrome%20Web%20Store&logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -71,6 +72,10 @@ Sekmeyi kapat, aynı videoya daha sonra geri dön; video aynı saniyeden devam e
 ## Kurulum
 
 ### Firefox
+
+**[Firefox Add-ons'tan yükle](https://addons.mozilla.org/firefox/addon/video-resume-ext/)**: tek tıkla kurulur ve kendini günceller.
+
+Elle kurmak istersen:
 
 1. En son [release](../../releases/latest) sayfasından `video-resume-firefox-<sürüm>.xpi`
    dosyasını indir.

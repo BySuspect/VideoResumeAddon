@@ -11,6 +11,7 @@ A Firefox and Chrome extension that remembers how far you watched and resumes fr
 [![Release](https://img.shields.io/github/v/release/BySuspect/VideoResumeAddon?label=release)](../../releases/latest)
 [![Firefox 140+](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)](#firefox)
 [![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)](#chrome)
+[![Firefox Add-ons](https://img.shields.io/amo/v/video-resume-ext?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/video-resume-ext/)
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/mnafiaolfjpmcdnjcecmphdmigbiiile?label=Chrome%20Web%20Store&logo=chromewebstore&logoColor=white)](https://chromewebstore.google.com/detail/video-resume/mnafiaolfjpmcdnjcecmphdmigbiiile)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -71,6 +72,10 @@ Close the tab, come back to the same video later, and it continues from the same
 ## Installation
 
 ### Firefox
+
+**[Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/video-resume-ext/)**: one click, and it updates itself.
+
+To install it by hand instead:
 
 1. Download `video-resume-firefox-<version>.xpi` from the latest [release](../../releases/latest).
 2. Open it in Firefox (or drag it onto a Firefox window) and confirm.
