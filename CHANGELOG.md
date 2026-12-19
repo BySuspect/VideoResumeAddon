@@ -3,10 +3,18 @@
 All notable changes to this project are listed here.
 This file is generated from the git history by `.github/scripts/changelog.py`; don't edit it by hand.
 
-## [Unreleased]
+## [0.3.1] - 2026-12-19
+
+### Added
+
+- Add Chrome Web Store promo tiles ([54df721](https://github.com/BySuspect/VideoResumeAddon/commit/54df72192e1882d282e7fb95c5f44d27823a252f))
 
 ### Changed
 
+- Link the Firefox Add-ons listing in the README ([df6dd11](https://github.com/BySuspect/VideoResumeAddon/commit/df6dd11658a32131cf04b86eb93038489a8afaf5))
+- Bump version to 0.3.1 ([8a4c44e](https://github.com/BySuspect/VideoResumeAddon/commit/8a4c44e30d482194e7c8c090fa6c7da320c36162))
+- Publish the Firefox version publicly on addons.mozilla.org ([b5ce1b0](https://github.com/BySuspect/VideoResumeAddon/commit/b5ce1b0b1e71e2f118f534b73db33bdd368ad250))
+- Link the Chrome Web Store listing in the README ([a305222](https://github.com/BySuspect/VideoResumeAddon/commit/a3052227ebd205ba9ab19753fc2e356c5b1f41d3))
 - Raise minimum Firefox version to 140 ([5445aac](https://github.com/BySuspect/VideoResumeAddon/commit/5445aacccd1497e561d25af887ba54a82d195049))
 - Bump the npm_and_yarn group across 1 directory with 3 updates (#1) ([e0fa0f4](https://github.com/BySuspect/VideoResumeAddon/commit/e0fa0f43f7ab594e24c1c21f365a7438ed235ff9))
 
